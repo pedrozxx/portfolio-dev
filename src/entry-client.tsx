@@ -8,6 +8,13 @@ import './estilos.css'
 // pré-render escreveu — e não há piscada de conteúdo trocando na hidratação.
 const idioma: Idioma = document.documentElement.lang.startsWith('en') ? 'en' : 'pt'
 
+// `js` quer dizer "o bundle está rodando", e é o que dá ao trilho a altura do
+// percurso (`.js .trilho`). Ficava no script do <head>, que roda mesmo quando o
+// bundle não chega — rede caída, navegador velho demais —, e aí sobravam três
+// telas de rolagem morta; e o <head> do /en/ é outro arquivo, que ficou sem ela.
+// Aqui ainda é antes do `load`: âncora e recarga caem no lugar certo (medido).
+document.documentElement.classList.add('js')
+
 const raiz = document.getElementById('root')
 
 if (raiz) {

@@ -9,7 +9,8 @@ import { Fragment, type CSSProperties } from 'react'
  * do navegador — medido, o Ctrl+F achava "Ponta" e não achava "Ponta a ponta.".
  *
  * Partido, as caixas são `aria-hidden` e o nome do título vai inteiro no
- * `aria-label` do pai (quem usa este componente põe o `aria-label`): leitor de
+ * `aria-label` do pai (quem usa este componente põe o `aria-label`, só enquanto
+ * parte — parado, o nome é o próprio texto): leitor de
  * tela que anda por elemento leria "Feito." pausa "Publicado." pausa.
  *
  * `linhas` existe para o título do trilho, que quebra linha de propósito; o

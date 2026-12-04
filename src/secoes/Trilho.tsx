@@ -28,10 +28,7 @@ const SEM_CAPTURA = 'flappy-bird-pi'
 
 /** Só os nomes de captura que não batem com o id; o resto usa o próprio id. */
 const ARQUIVO_DA_CAPTURA: Record<string, string> = {
-  'conversor-de-valor': 'conversor-de-valor',
-  'mundo-pet': 'mundo-pet',
   'portal-de-noticias': 'portal-noticias',
-  sorteador: 'sorteador',
   'clube-de-assinatura': 'clube-assinatura',
 }
 
@@ -115,7 +112,7 @@ export function Trilho({ idioma }: { readonly idioma: Idioma }) {
             <span>{idioma === 'pt' ? 'PROJETOS PUBLICADOS' : 'PUBLISHED PROJECTS'}</span>
           </p>
 
-          <h2 id="titulo-projetos" className="trilho__titulo" aria-label={TITULO[idioma].join(' ')}>
+          <h2 id="titulo-projetos" className="trilho__titulo" aria-label={estado === 'pronto' ? TITULO[idioma].join(' ') : undefined}>
             <Palavras linhas={TITULO[idioma]} partir={estado === 'pronto'} />
           </h2>
 

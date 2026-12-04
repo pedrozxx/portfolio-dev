@@ -54,8 +54,8 @@ export const PROJETOS: readonly Projeto[] = [
     repo: 'https://github.com/pedrozxx/ritmo',
     demo: 'https://pedrozxx.github.io/ritmo/',
     alt: {
-      pt: 'Tela de abertura do Ritmo: o nome do app, a frase "Rotina, dieta, treino e dinheiro num percurso de 90 dias" e a escolha de quem está usando.',
-      en: 'Ritmo opening screen: the app name, the line "Routine, diet, training and money over a 90-day track" and a choice of who is using it.',
+      pt: 'Tela de abertura do Ritmo: o nome do app, a frase “Rotina, dieta, treino e dinheiro num percurso de 90 dias” e a escolha de quem está usando.',
+      en: 'Ritmo opening screen: the app name, the line “Routine, diet, training and money over a 90-day track” and a choice of who is using it.',
     },
   },
   {

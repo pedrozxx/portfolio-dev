@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Palavras } from '../../componentes/Palavras'
 import { PROJETOS, type Bilingue } from '../projetos'
 import { PROJETOS_MENORES } from '../projetos-menores'
 import { EXPERIENCIA } from '../experiencia'
@@ -108,6 +110,54 @@ describe('hierarquia', () => {
   it('nenhum id se repete', () => {
     const ids = [...PROJETOS, ...PROJETOS_MENORES].map((p) => p.id)
     expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+/*
+ * `index.html` e `en/index.html` são dois arquivos com o mesmo <head>. Uma linha
+ * nova no script inline de um só já deixou o trilho do /en/ com 1.084px no lugar
+ * de 3.600 — e typecheck, teste e build passaram.
+ */
+describe('os dois idiomas', () => {
+  it('o script inline do <head> é o mesmo', () => {
+    const script = (arq: string) =>
+      readFileSync(resolve(__dirname, '../../..', arq), 'utf8').match(/<script>[^<]*<\/script>/)?.[0]
+    expect(script('index.html')).toBeDefined()
+    expect(script('en/index.html')).toBe(script('index.html'))
+  })
+})
+
+/*
+ * A imagem que o LinkedIn e o WhatsApp mostram é gerada à parte (scripts/og.mjs)
+ * e ficou dizendo "7 projetos publicados" quando o trilho passou a ter 9.
+ */
+describe('imagem de compartilhamento', () => {
+  it.each(['scripts/og-cartao.html', 'scripts/og-cartao-en.html'])(
+    '%s anuncia quantos projetos o trilho tem',
+    (arq) => {
+      const html = readFileSync(resolve(__dirname, '../../..', arq), 'utf8')
+      const anunciado = html.match(/<span class="valor">(\d+)<\/span><span class="rot" id="r2">/)?.[1]
+      expect(Number(anunciado)).toBe(PROJETOS.length + PROJETOS_MENORES.length)
+    },
+  )
+})
+
+/*
+ * O título só se parte em palavras durante a entrada. Partido em caixas
+ * `inline-block`, o Ctrl+F do Chrome não acha a frase inteira (medido: achava
+ * "Ponta" e não "Ponta a ponta."). Parado, tem que ser texto corrido.
+ */
+describe('Palavras', () => {
+  it('parado, o título é texto corrido, com <br> só entre linhas', () => {
+    expect(renderToStaticMarkup(<Palavras linhas={['Feito.', 'No ar.']} partir={false} />)).toBe(
+      'Feito.<br/>No ar.',
+    )
+  })
+
+  it('partido, cada palavra é uma caixa, e o conjunto sai da árvore de acessibilidade', () => {
+    const html = renderToStaticMarkup(<Palavras linhas={['Ponta a ponta.']} partir />)
+    expect(html.startsWith('<span aria-hidden="true">')).toBe(true)
+    expect(html.match(/class="palavra"/g)).toHaveLength(3)
   })
 })
 

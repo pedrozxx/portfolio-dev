@@ -310,7 +310,12 @@ a {
   min-block-size: 100svh;
   display: flex;
   align-items: center;
-  padding-block: var(--e9) var(--e8);
+  /* Embaixo, espaço para a dica, que é absoluta e pode quebrar em duas linhas:
+     com 5rem, quando o conteúdo passava de uma tela (375×812, ou um notebook de
+     625px de altura útil), "role para entrar" ficava por cima dos botões
+     (medido, já no main). 8rem limpam a dica de duas linhas, e escalam com o
+     zoom de texto. */
+  padding-block: var(--e9);
 }
 
 /*
@@ -437,10 +442,12 @@ a {
   overflow: hidden;
   user-select: none;
 }
+/* Parada até a página rolar: quem toca é useAceleraComRolagem (§7, item 3).
+   Sem JS, a faixa fica parada — movimento automático sem pausa fere a WCAG 2.2.2. */
 .marquee__fita {
   display: flex;
   inline-size: max-content;
-  animation: correr var(--duracao) linear infinite;
+  animation: correr var(--duracao) linear infinite paused;
 }
 .marquee__fita--volta {
   animation-direction: reverse;
@@ -855,10 +862,11 @@ a {
 }
 /*
  * A altura do percurso — 4 telas; mais que isso vira pedágio — vem daqui, e não
- * do hook: `html.js` é posto pelo script do <head>, antes da primeira pintura,
- * então a página já nasce com a altura final. Quando ela chegava na hidratação,
- * quem abria o site em `#contato`, ou recarregava no meio, era rolado no layout
- * curto e parava 2.600px longe do destino (medido). Sem JS, nada muda.
+ * do hook: `html.js` é posto pela primeira linha do bundle, antes da hidratação
+ * e do `load`, e o navegador ainda acerta a rolagem até a âncora ou a posição da
+ * recarga. Quando a altura chegava na hidratação, quem abria o site em
+ * `#contato`, ou recarregava no meio, parava 2.600px longe do destino (medido).
+ * Sem o bundle não há `js`: o trilho é a lista comum, sem dica nem rodapé.
  */
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   .js .trilho {
@@ -1171,11 +1179,17 @@ a {
 }
 /* Movimento reduzido é "mesma coisa" que o celular (§8): sem rodapé de trilho.
    Com o trilho desligado ninguém mede a posição, e o contador mostrado ficava
-   em "01 / 09" com o foco no cartão 7 (medido, já no main). */
+   em "01 / 09" com o foco no cartão 7 (medido, já no main), e a dica mandava
+   continuar rolando para ver os projetos passarem — e nada passava. Sem o bundle
+   é igual: ninguém mede nem desliza. */
 @media (prefers-reduced-motion: reduce) {
-  .trilho__rodape {
+  .trilho__rodape,
+  .trilho__dica {
     display: none;
   }
+}
+:root:not(.js) :is(.trilho__rodape, .trilho__dica) {
+  display: none;
 }
 /* O dígito novo sobe e aparece a cada troca de cartão (§7, item 5): o `key` do
    React remonta o elemento, e a animação roda na montagem. */

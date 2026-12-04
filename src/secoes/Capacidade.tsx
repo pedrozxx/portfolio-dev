@@ -62,7 +62,7 @@ export function Capacidade({ dados, idioma }: { readonly dados: Dados; readonly 
           <h2
             id={`titulo-${dados.id}`}
             className="capitulo__titulo capacidade__titulo"
-            aria-label={dados.titulo[idioma]}
+            aria-label={estado === 'pronto' ? dados.titulo[idioma] : undefined}
           >
             <Palavras linhas={[dados.titulo[idioma]]} partir={estado === 'pronto'} />
           </h2>

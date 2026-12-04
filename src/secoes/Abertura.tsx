@@ -65,7 +65,8 @@ export function Abertura({ idioma }: { readonly idioma: Idioma }) {
               {t.ctaCurriculo}
             </BotaoLink>
             <BotaoLink tipo="secundario" href="#projetos">
-              {idioma === 'pt' ? 'Ver os projetos ↓' : 'See the projects ↓'}
+              {idioma === 'pt' ? 'Ver os projetos' : 'See the projects'}{' '}
+              <span aria-hidden="true">↓</span>
             </BotaoLink>
           </div>
         </div>

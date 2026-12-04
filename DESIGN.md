@@ -360,12 +360,16 @@ Movem-se dez coisas. Só `transform`, `opacity` e `color` — nunca `width`, `he
 2. **Sequência de abertura:** o hero apaga e encolhe (`opacity`, `scale`, `translateY`)
    e a frase de passagem entra. Lê só `scrollY` e `innerHeight` — nunca a posição de um
    elemento, que forçaria recálculo de layout a cada quadro.
-3. **Marquee**, duas fitas em sentidos opostos, 46s e 58s, `linear`, infinito, que
-   **acelera com a rolagem**: até 5× no sentido dela, de volta ao ritmo em ~600ms.
-   `useAceleraComRolagem` não cria animação — muda o `playbackRate` das animações CSS
-   que a faixa já tem, então sem JS ou com movimento reduzido a faixa é a de sempre.
-   Em ré, cada fita ganha uma volta de folga: ré até 0 encerra a animação e a faixa
-   para (medido).
+3. **Marquee**, duas fitas em sentidos opostos, 46s e 58s por volta, `linear`, que
+   **só andam com a rolagem**: no sentido dela, mais rápido quanto mais rápida (até 5×),
+   e param sozinhas em ~600ms quando ela para. Paradas por padrão porque movimento que
+   começa sozinho e dura mais de 5s pede um jeito de pausar (WCAG 2.2.2, nível A) — e
+   movimento que a pessoa conduz, não; é também o movimento contando a ação. Até 04/12/2026
+   corriam num laço infinito, sem pausa. `useAceleraComRolagem` não cria animação: toca,
+   pausa e muda o ritmo (`updatePlaybackRate`, que não salta no compositor) das animações
+   CSS da faixa, que nascem `paused` — sem JS ou com movimento reduzido, a faixa fica
+   parada. Em ré, cada fita ganha uma volta de folga: ré até 0 encerra a animação e a
+   faixa trava (medido).
 4. **Entrada de capítulo, em ordem:** o fio da sobrancelha se desenha (`scaleX`, 0,6s),
    o texto dela aparece subindo 12px (+120ms), o título sobe palavra por palavra por
    trás de uma máscara (+180ms, 35ms entre palavras, 0,9s) e o corpo entra por último
@@ -441,10 +445,13 @@ conteúdo depende de animação para existir, em nenhum dos dois modos.
 A seção tem **4 telas** de altura. O miolo fica `sticky` em duas colunas: o bloco de
 texto parado à esquerda, a pista à direita sangrando até a borda da tela.
 
-**A altura vem do CSS, não da hidratação.** `.js .trilho`, com a classe `js` posta pelo
-script do `<head>` antes da primeira pintura. Quando a altura chegava pelo hook, quem
-abria o site em `#contato`, ou recarregava no meio da página, era rolado no layout
-curto e parava 2.600px longe do destino.
+**A altura vem do CSS, não da hidratação.** `.js .trilho`, com a classe `js` posta pela
+primeira linha do bundle, antes da hidratação e do `load`. Quando a altura chegava pelo
+hook, quem abria o site em `#contato`, ou recarregava no meio da página, era rolado no
+layout curto e parava 2.600px longe do destino. No script do `<head>` ela mentia: ele
+roda mesmo sem o bundle (rede caída), e o `<head>` do `/en/` é outro arquivo, que ficou
+sem a linha — trilho de 1.084px no lugar de 3.600 (medido). Sem `js`, a dica e o rodapé
+do trilho somem, como com movimento reduzido.
 
 **O recorte acontece na pista, não na lista.** O `transform` move a caixa inteira da
 lista, e `overflow` na própria lista clipa o conteúdo dela, não a caixa: medido, os

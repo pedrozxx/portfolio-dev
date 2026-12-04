@@ -55,7 +55,7 @@ export function Capitulo({
           <span className="capitulo__numero">{numero}</span>
           <span>{sobrancelha}</span>
         </p>
-        <h2 id={`titulo-${id}`} className="capitulo__titulo" aria-label={titulo}>
+        <h2 id={`titulo-${id}`} className="capitulo__titulo" aria-label={estado === 'pronto' ? titulo : undefined}>
           <Palavras linhas={[titulo]} partir={estado === 'pronto'} />
         </h2>
         {children}
