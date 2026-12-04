@@ -274,6 +274,31 @@ a {
 .link-externo:hover {
   text-underline-offset: 7px;
 }
+/* A seta sai pela diagonal e volta por baixo (§7, item 6): a janela recorta o
+   trajeto, e o salto de um lado para o outro acontece fora dela. */
+.link-externo__seta {
+  display: inline-flex;
+  flex: none;
+  overflow: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .link-externo:focus-visible .link-externo__seta > svg {
+    animation: seta-volta 0.5s var(--ease-out-expo);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .link-externo:hover .link-externo__seta > svg {
+    animation: seta-volta 0.5s var(--ease-out-expo);
+  }
+}
+@keyframes seta-volta {
+  45% {
+    transform: translate3d(110%, -110%, 0);
+  }
+  46% {
+    transform: translate3d(-110%, 110%, 0);
+  }
+}
 .link-externo:active {
   transform: translateY(1px);
 }
@@ -505,6 +530,28 @@ a {
   contain: paint;
 }
 
+/*
+ * O numeral corre mais devagar que a rolagem (§7, item 9): desce 96px enquanto
+ * atravessa a tela, ligado à rolagem nativa por `animation-timeline: view()`.
+ * Sem suporte, ou com movimento reduzido, ele fica parado — que é o estado base.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .capitulo__fantasma {
+      animation: fantasma-deriva linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes fantasma-deriva {
+  from {
+    transform: translate3d(0, -48px, 0);
+  }
+  to {
+    transform: translate3d(0, 48px, 0);
+  }
+}
+
 .capitulo__titulo {
   margin-block: var(--e4) var(--e6);
   color: var(--tinta-forte);
@@ -514,21 +561,91 @@ a {
   font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
 }
 
-/* ---------- revelação de entrada ---------- */
+/* ---------- entrada do capítulo, em ordem (DESIGN.md §7, item 4) ---------- */
 
 /*
- * O estado base é VISÍVEL. A classe de animação é ACRESCENTADA pelo JS, nunca o
- * contrário: um reveal que começa invisível esconde a página inteira quando o
- * bundle falha, e é assim que portfólio some da tela de um recrutador com
- * bloqueador agressivo.
+ * O estado base é VISÍVEL. As animações só existem sob `.entra--espera` e
+ * `.entra--pronto`, que o JS acrescenta (useRevelar), e só sem movimento
+ * reduzido. Sem JS, o capítulo é `.entra--parado` e nada aqui se aplica.
+ *
+ * As mesmas animações valem nos dois estados; o que muda é o
+ * `animation-play-state`. Em `espera` (capítulo fora da tela) elas ficam
+ * pausadas no quadro inicial; em `pronto` elas andam, cada parte com seu
+ * atraso: fio e sobrancelha, depois o título palavra por palavra, depois o
+ * corpo. Como a animação não troca de nome entre os dois estados, ela não
+ * reinicia — só despausa.
  */
-.entra {
-  opacity: 1;
-  transform: none;
+.palavra {
+  display: inline-block;
+  /* A janela de cada palavra. O respiro de 0,15em em cima e embaixo (devolvido
+     pela margem negativa, para a linha não mudar de altura) deixa o acento do
+     "Ê" e a perna do "ç" fora do recorte. */
+  overflow: clip;
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+  vertical-align: top;
 }
-.entra--pronto {
-  animation: entrar var(--entrada) both;
-  animation-delay: var(--atraso, 0ms);
+.palavra > span {
+  display: inline-block;
+}
+
+/* `screen`: na impressão, capítulo ainda não visto sairia em branco. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .entra--espera {
+    --entra-estado: paused;
+  }
+  /* Em `espera` o título ainda é texto corrido (Ctrl+F acha); só se esconde. As
+     palavras partidas nascem na troca para `pronto`, já no quadro inicial. */
+  .entra--espera h2 {
+    opacity: 0;
+  }
+  :is(.entra--espera, .entra--pronto) .sobrancelha {
+    animation: subir-12 0.6s var(--ease-out-expo) both;
+    animation-play-state: var(--entra-estado, running);
+  }
+  :is(.entra--espera, .entra--pronto) .sobrancelha::before {
+    transform-origin: left;
+    animation: fio-desenha 0.6s var(--ease-out-expo) both;
+    animation-play-state: var(--entra-estado, running);
+  }
+  :is(.entra--espera, .entra--pronto) .sobrancelha > span {
+    animation: aparecer 0.6s var(--ease-out-expo) 0.12s both;
+    animation-play-state: var(--entra-estado, running);
+  }
+  :is(.entra--espera, .entra--pronto) .palavra > span {
+    animation: palavra-sobe var(--entrada) both;
+    animation-delay: calc(180ms + var(--i, 0) * 35ms);
+    animation-play-state: var(--entra-estado, running);
+  }
+  /* O corpo: tudo do bloco de texto que não é sobrancelha nem título, mais a
+     figura do capítulo de capacidade e a pista do trilho. */
+  :is(.entra--espera, .entra--pronto)
+    :is(.container, .capacidade__bloco, .trilho__texto)
+    > :not(.sobrancelha, h2, .capacidade__interno, .capacidade__bloco),
+  :is(.entra--espera, .entra--pronto) :is(.figura, .trilho__pista) {
+    animation: entrar var(--entrada) 0.42s both;
+    animation-play-state: var(--entra-estado, running);
+  }
+}
+@keyframes subir-12 {
+  from {
+    transform: translate3d(0, 12px, 0);
+  }
+}
+@keyframes fio-desenha {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes palavra-sobe {
+  from {
+    transform: translate3d(0, 115%, 0);
+  }
 }
 @keyframes entrar {
   from {
@@ -538,11 +655,6 @@ a {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .entra--pronto {
-    animation: none;
   }
 }
 
@@ -741,6 +853,18 @@ a {
 .trilho {
   position: relative;
 }
+/*
+ * A altura do percurso — 4 telas; mais que isso vira pedágio — vem daqui, e não
+ * do hook: `html.js` é posto pelo script do <head>, antes da primeira pintura,
+ * então a página já nasce com a altura final. Quando ela chegava na hidratação,
+ * quem abria o site em `#contato`, ou recarregava no meio, era rolado no layout
+ * curto e parava 2.600px longe do destino (medido). Sem JS, nada muda.
+ */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .js .trilho {
+    block-size: 400svh;
+  }
+}
 .trilho__palco {
   position: sticky;
   /* Desconta o cabeçalho fixo. Com `top: 0` o título ficava por baixo da barra
@@ -862,6 +986,22 @@ a {
   overflow-x: visible;
   transform: translate3d(calc(var(--trilho) * -1px), 0, 0);
 }
+/*
+ * Profundidade (§8): o cartão corrente fica inteiro e aceso; os outros recuam
+ * até 0,94 e descem até 12px conforme `--distancia`, que o hook escreve em cada
+ * cartão por quadro. `translate` e `scale` são as propriedades individuais, que
+ * se somam ao `transform` do hover em vez de brigar com ele. O `will-change`
+ * vale só enquanto o trilho desliza: é ele que mantém cada cartão na própria
+ * camada, para a escala mudar sem repintar a pista.
+ */
+.trilho__lista[data-desliza="sim"] > .cartao {
+  translate: 0 calc(var(--distancia) * 12px);
+  scale: calc(1 - var(--distancia) * 0.06);
+  will-change: translate, scale;
+}
+.trilho__lista[data-desliza="sim"] > .cartao--perto {
+  border-color: var(--acento);
+}
 
 /*
  * Translúcido, não opaco (DESIGN.md §5): o papel e o numeral fantasma aparecem
@@ -929,6 +1069,13 @@ a {
 .cartao__captura img {
   border: 0;
   border-radius: 0;
+  transition: transform 0.6s var(--ease-out-expo);
+}
+/* A captura aproxima dentro do recorte (§7, item 6). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cartao:hover .cartao__captura img {
+    transform: scale(1.04);
+  }
 }
 .cartao__destinos {
   display: flex;
@@ -1022,6 +1169,30 @@ a {
   color: var(--tinta-forte);
   text-transform: uppercase;
 }
+/* Movimento reduzido é "mesma coisa" que o celular (§8): sem rodapé de trilho.
+   Com o trilho desligado ninguém mede a posição, e o contador mostrado ficava
+   em "01 / 09" com o foco no cartão 7 (medido, já no main). */
+@media (prefers-reduced-motion: reduce) {
+  .trilho__rodape {
+    display: none;
+  }
+}
+/* O dígito novo sobe e aparece a cada troca de cartão (§7, item 5): o `key` do
+   React remonta o elemento, e a animação roda na montagem. */
+.trilho__digito {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trilho__digito {
+    animation: digito-sobe 0.24s var(--ease-out-expo);
+  }
+}
+@keyframes digito-sobe {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 60%, 0);
+  }
+}
 
 /* Abaixo de 768px o efeito não existe: lista vertical comum. Prender a tela num
    aparelho onde a rolagem é o único gesto disponível é prender a pessoa. */
@@ -1036,9 +1207,6 @@ a {
 }
 
 @media (max-width: 767px) {
-  .trilho {
-    block-size: auto !important;
-  }
   .trilho__palco {
     position: static;
     block-size: auto;
@@ -1286,6 +1454,38 @@ a {
 }
 .contato__copiar:active {
   transform: translateY(1px);
+}
+/* Os dois rótulos na mesma célula: a largura é a do maior, e a troca não mexe
+   no layout. O de fora da janela espera embaixo; ao copiar, os dois rolam para
+   cima (§7, item 6). */
+.contato__copiar-janela {
+  display: inline-grid;
+  overflow: clip;
+}
+.contato__copiar-janela > span {
+  grid-area: 1 / 1;
+  transition: transform 0.24s var(--ease-out-expo);
+}
+.contato__copiar-janela > span:last-child {
+  transform: translate3d(0, 105%, 0);
+}
+.contato__copiar[data-copiado="sim"] .contato__copiar-janela > span:first-child {
+  transform: translate3d(0, -105%, 0);
+}
+.contato__copiar[data-copiado="sim"] .contato__copiar-janela > span:last-child {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .contato__copiar-janela > span {
+    transition: none;
+  }
+}
+
+/* A troca de tema em crossfade (§7, item 10). O JS só pede a transição sem
+   movimento reduzido; a duração é a única coisa que muda do padrão. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
 }
 
 /* ---------- colofão ---------- */

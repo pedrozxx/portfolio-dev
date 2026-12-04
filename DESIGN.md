@@ -45,7 +45,7 @@ rolar.
 - **Variância 7.** Escala tipográfica extrema entre o display e o corpo, blocos de
   altura de viewport, um trilho que rompe a vertical. O gesto gráfico é parte do
   argumento — mas nunca por cima da leitura.
-- **Movimento 7.** Movem-se oito coisas, listadas em §7. É a maior mudança em relação
+- **Movimento 7.** Movem-se dez coisas, listadas em §7. É a maior mudança em relação
   a qualquer coisa que o Pedro publicou antes, e é deliberada.
 
 ### 1.1 A regra que o movimento não pode quebrar
@@ -353,18 +353,38 @@ Regras das figuras, todas normativas:
 
 ## 7. Movimento
 
-Movem-se oito coisas. Só `transform`, `opacity` e `color` — nunca `width`, `height`,
+Movem-se dez coisas. Só `transform`, `opacity` e `color` — nunca `width`, `height`,
 `top` ou `left`.
 
 1. **Barra de progresso** no topo, `scaleX(var(--progresso))`, escrita por `rAF`.
 2. **Sequência de abertura:** o hero apaga e encolhe (`opacity`, `scale`, `translateY`)
    e a frase de passagem entra. Lê só `scrollY` e `innerHeight` — nunca a posição de um
    elemento, que forçaria recálculo de layout a cada quadro.
-3. **Marquee**, duas fitas em sentidos opostos, 46s e 58s, `linear`, infinito.
-4. **Entrada de capítulo:** `opacity` + `translateY(28px)`, 0,9s, `ease-out-expo`, uma
-   vez só, por `IntersectionObserver`.
-5. **Trilho horizontal** (§8).
-6. **Estados de interação:** 0,18s em cor, borda e sublinhado; `:active` recua 1px.
+3. **Marquee**, duas fitas em sentidos opostos, 46s e 58s, `linear`, infinito, que
+   **acelera com a rolagem**: até 5× no sentido dela, de volta ao ritmo em ~600ms.
+   `useAceleraComRolagem` não cria animação — muda o `playbackRate` das animações CSS
+   que a faixa já tem, então sem JS ou com movimento reduzido a faixa é a de sempre.
+   Em ré, cada fita ganha uma volta de folga: ré até 0 encerra a animação e a faixa
+   para (medido).
+4. **Entrada de capítulo, em ordem:** o fio da sobrancelha se desenha (`scaleX`, 0,6s),
+   o texto dela aparece subindo 12px (+120ms), o título sobe palavra por palavra por
+   trás de uma máscara (+180ms, 35ms entre palavras, 0,9s) e o corpo entra por último
+   (`opacity` + `translateY(28px)`, +420ms, 0,9s). Uma vez só, por
+   `IntersectionObserver`, e **só para o que estava fora da tela**: capítulo já visível
+   na hidratação fica como foi pintado (§1.1). Três estados em `useRevelar` —
+   `parado`, `espera` (fora da tela, pausado no quadro inicial), `pronto` — e de volta
+   a `parado` quando a entrada termina. O título só fica partido durante a entrada:
+   cada palavra numa caixa `inline-block` vira fronteira para a busca do navegador
+   (medido: o Ctrl+F achava "Ponta" e não "Ponta a ponta."). Na impressão não há
+   entrada.
+5. **Trilho horizontal** (§8), com profundidade — o cartão corrente inteiro e com a
+   borda no acento, os outros recuando até 0,94 e descendo até 12px — e o dígito do
+   contador subindo a cada troca (240ms).
+6. **Estados de interação:** 0,18s em cor, borda e sublinhado; `:active` recua 1px. A
+   seta do link externo sai pela diagonal e volta por baixo (0,5s); a captura do cartão
+   aproxima 4% dentro do recorte (0,6s, só com `hover: hover`); o botão de copiar rola
+   o rótulo e entra "copiado" (240ms) — os dois rótulos ficam no DOM, e o que está fora
+   da janela sai da árvore de acessibilidade.
 7. **Flutuação das figuras (§6.2):** cada camada levita num laço `translateY` de
    ±5px, `ease-in-out`, alternado, infinito, com durações **diferentes por camada**
    (5,4s · 6,6s · 7,8s) para as três nunca subirem juntas. O que anima é o `<g>` da
@@ -381,6 +401,11 @@ Movem-se oito coisas. Só `transform`, `opacity` e `color` — nunca `width`, `h
    `rotateX`/`rotateY` sob `perspective: 1200px`. Ao sair, `pointerleave` zera e a
    transição de 0,7s em `ease-out-expo` traz tudo de volta. Toque não participa:
    sem ponteiro fino, resta a flutuação.
+9. **Numeral do fundo:** desce 96px enquanto o capítulo atravessa a tela, ligado à
+   rolagem nativa por `animation-timeline: view()`, sem uma linha de JavaScript. Sem
+   suporte, fica parado.
+10. **Troca de tema:** crossfade de 280ms pela View Transitions. Sem suporte, ou com
+    movimento reduzido, a troca é seca.
 
 **Os itens 7 e 8 param inteiros em `prefers-reduced-motion`**, e a figura fica parada
 na posição de repouso — que é o estado base de cada camada (§1.1).
@@ -396,7 +421,9 @@ cartão corrente: seis vezes numa página inteira, não sessenta por segundo.
 E a escrita vai no **menor elemento que usa a variável**, nunca no `:root`: custom
 property no elemento raiz é herdável, e cada escrita invalidaria o estilo da árvore
 toda. As variáveis animadas são registradas com `@property { inherits: false }`, o que
-para a invalidação no elemento que recebeu a escrita.
+para a invalidação no elemento que recebeu a escrita. A profundidade do trilho segue a
+mesma regra: `--distancia` é escrita em cada cartão, um número de 0 a 1, e escala e
+deslocamento são do CSS.
 
 > **Nota de método.** Cheguei a medir "1 fps" nesta página e a mudar CSS por causa
 > disso. A medição estava errada: `requestAnimationFrame` não dispara em aba em
@@ -413,6 +440,11 @@ conteúdo depende de animação para existir, em nenhum dos dois modos.
 
 A seção tem **4 telas** de altura. O miolo fica `sticky` em duas colunas: o bloco de
 texto parado à esquerda, a pista à direita sangrando até a borda da tela.
+
+**A altura vem do CSS, não da hidratação.** `.js .trilho`, com a classe `js` posta pelo
+script do `<head>` antes da primeira pintura. Quando a altura chegava pelo hook, quem
+abria o site em `#contato`, ou recarregava no meio da página, era rolado no layout
+curto e parava 2.600px longe do destino.
 
 **O recorte acontece na pista, não na lista.** O `transform` move a caixa inteira da
 lista, e `overflow` na própria lista clipa o conteúdo dela, não a caixa: medido, os
@@ -434,10 +466,16 @@ rolagem e mataria o `sticky` do palco — e só enquanto o deslizamento está at
    Enquanto o deslizamento está desligado, o contador, a barra e o nome passam a
    ler a rolagem **nativa** da lista. Antes eles congelavam: a pessoa navegava até
    o cartão 07 e o rodapé continuava anunciando "01 / 07".
-   *Verificado:* 14 paradas de foco no trilho (7 cartões), todas alcançáveis.
+   **Todo foco de teclado centraliza o cartão**, não o link: o cartão é a área de
+   snap (`mandatory`, `center`), e rolar só até o link deixava o snap devolver a lista
+   ao cartão anterior — o segundo link de um cartão cortado na borda ganhava foco fora
+   da tela.
+   *Verificado:* 16 paradas de foco no trilho (9 cartões), todas inteiras na tela,
+   com e sem movimento reduzido.
 2. **Celular.** Abaixo de 768px o efeito não existe — lista vertical, sem prender, sem
    rodapé de trilho. *Verificado:* `position: static`, `flex-direction: column`.
-3. **Movimento reduzido.** Mesma coisa.
+3. **Movimento reduzido.** Mesma coisa: o trilho não prende e não há rodapé — sem
+   ninguém medindo a posição, ele anunciava "01" com o foco no cartão 7.
 4. **Sem JavaScript.** A lista nasce como lista com rolagem horizontal nativa.
 
 O contador `03 / 09`, a barra e o nome corrente são `aria-hidden`: quem não vê o
@@ -505,6 +543,6 @@ de proficiência com porcentagem · contador de "projetos concluídos" · `<a>` 
 `.sr-only` · cursor customizado · preloader · texto que se digita sozinho · bandeira
 como seletor de idioma · `overflow-x: hidden` no `body` · `order` no CSS · botão
 desabilitado · spinner (carregamento é esqueleto com as dimensões reais) ·
-biblioteca de animação (`motion`, `framer-motion`, GSAP): os oito movimentos de §7
+biblioteca de animação (`motion`, `framer-motion`, GSAP): os dez movimentos de §7
 são CSS e `requestAnimationFrame`, e 30 kB de runtime para levitar três figuras é
 peso morto · `backdrop-filter` em elemento que se move a cada quadro.

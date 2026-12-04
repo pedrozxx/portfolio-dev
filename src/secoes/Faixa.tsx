@@ -1,5 +1,6 @@
 import type { Idioma } from '../conteudo/projetos'
 import { Marquee } from '../componentes/Marquee'
+import { useAceleraComRolagem } from '../hooks/useAceleraComRolagem'
 
 /**
  * A faixa de tecnologias entre a abertura e o primeiro capítulo.
@@ -45,8 +46,10 @@ const LINHA_DOIS_EN = [
 ] as const
 
 export function Faixa({ idioma }: { readonly idioma: Idioma }) {
+  const alvo = useAceleraComRolagem<HTMLDivElement>()
   return (
     <div
+      ref={alvo}
       className="marquee"
       role="group"
       aria-label={idioma === 'pt' ? 'Tecnologias' : 'Technologies'}

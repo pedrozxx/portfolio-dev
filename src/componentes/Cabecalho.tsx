@@ -60,8 +60,19 @@ export function Cabecalho({ idioma }: Props) {
    */
   function alternarTema() {
     // Lido no clique, nunca no render: aqui não existe servidor com quem divergir.
-    const atual = temaEfetivo(lerTema())
-    aplicarTema(atual === 'escuro' ? 'claro' : 'escuro')
+    const proximo = temaEfetivo(lerTema()) === 'escuro' ? 'claro' : 'escuro'
+    const trocar = () => aplicarTema(proximo)
+
+    // Crossfade de 280 ms pela View Transitions (§7, item 10). Sem suporte ou com
+    // movimento reduzido, a troca é seca, como sempre foi.
+    if (
+      !('startViewTransition' in document) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      trocar()
+      return
+    }
+    document.startViewTransition(trocar)
   }
 
   return (

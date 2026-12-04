@@ -47,7 +47,10 @@ export function LinkExterno({ href, children, descreve, className, novaAba = tru
       {...(descreve ? { 'aria-label': `${textoDe(children)} — ${descreve}` } : {})}
     >
       {children}
-      <ArrowUpRight />
+      {/* A janela recorta a seta quando ela sai pela diagonal e volta (§7, item 6). */}
+      <span className="link-externo__seta">
+        <ArrowUpRight />
+      </span>
     </a>
   )
 }

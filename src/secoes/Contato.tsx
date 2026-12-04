@@ -55,8 +55,19 @@ export function Contato({ idioma }: { readonly idioma: Idioma }) {
             <EnvelopeSimple />
             <span>{EMAIL}</span>
           </a>
-          <button type="button" className="contato__copiar mono" onClick={() => void copiar(EMAIL)}>
-            {copiado ? t.emailCopiado : t.copiarEmail}
+          {/* Os dois rótulos ficam no DOM e trocam de lugar rolando (§7, item 6); o
+              que está fora da janela sai da árvore de acessibilidade, então o
+              nome do botão é sempre o rótulo visível. */}
+          <button
+            type="button"
+            className="contato__copiar mono"
+            data-copiado={copiado ? 'sim' : 'nao'}
+            onClick={() => void copiar(EMAIL)}
+          >
+            <span className="contato__copiar-janela">
+              <span aria-hidden={copiado || undefined}>{t.copiarEmail}</span>
+              <span aria-hidden={!copiado || undefined}>{t.emailCopiado}</span>
+            </span>
           </button>
           {/* O retorno é anunciado, não só pintado: quem usa leitor de tela
               precisa saber que a cópia aconteceu. */}

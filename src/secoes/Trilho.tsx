@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import type { Bilingue, Idioma } from '../conteudo/projetos'
 import { PROJETOS } from '../conteudo/projetos'
 import { PROJETOS_MENORES } from '../conteudo/projetos-menores'
@@ -7,6 +6,8 @@ import { Imagem } from '../componentes/Imagem'
 import { Marcadores } from '../componentes/Marcadores'
 import { LinkExterno } from '../componentes/LinkExterno'
 import { useTrilhoHorizontal } from '../hooks/useTrilhoHorizontal'
+import { useRevelar } from '../hooks/useRevelar'
+import { Palavras } from '../componentes/Palavras'
 
 /**
  * O trilho horizontal fixado: a seção prende na tela, o bloco de texto fica
@@ -44,8 +45,10 @@ const ARQUIVO_DA_CAPTURA: Record<string, string> = {
  */
 const NUMERO = '04'
 
-/** Quantas telas de rolagem o trilho consome. Mais que isto vira pedágio. */
-const TELAS_DE_PERCURSO = 4
+const TITULO = {
+  pt: ['Feito.', 'Publicado.', 'No ar.'],
+  en: ['Built.', 'Shipped.', 'Live.'],
+} as const
 
 interface Cartao {
   readonly id: string
@@ -85,22 +88,20 @@ export function Trilho({ idioma }: { readonly idioma: Idioma }) {
   const t = textos(idioma)
   const cartoes = montarCartoes()
   const total = cartoes.length
-  const { secao, lista, barra, indice, ativo, desliza, aoFocar } = useTrilhoHorizontal(total)
+  const { secao, lista, barra, indice, desliza, aoFocar } = useTrilhoHorizontal(total)
+  // A entrada observa a mesma seção que o trilho mede: um ref, dois leitores.
+  const { alvo: entrada, estado } = useRevelar<HTMLElement>()
 
   const atual = cartoes[indice]
-
-  // `--trilho` e `--trilho-avanco` são escritos pelo hook, direto no elemento.
-  // Aqui só fica a altura, que muda uma vez e não a cada quadro.
-  const estilo: CSSProperties = ativo
-    ? ({ blockSize: `${TELAS_DE_PERCURSO * 100}svh` } as CSSProperties)
-    : {}
 
   return (
     <section
       id="projetos"
-      ref={secao}
-      className="trilho capitulo"
-      style={estilo}
+      ref={(el) => {
+        secao.current = el
+        entrada.current = el
+      }}
+      className={`trilho capitulo entra--${estado}`}
       aria-labelledby="titulo-projetos"
     >
       <span className="capitulo__fantasma" aria-hidden="true">
@@ -114,24 +115,8 @@ export function Trilho({ idioma }: { readonly idioma: Idioma }) {
             <span>{idioma === 'pt' ? 'PROJETOS PUBLICADOS' : 'PUBLISHED PROJECTS'}</span>
           </p>
 
-          <h2 id="titulo-projetos" className="trilho__titulo">
-            {idioma === 'pt' ? (
-              <>
-                Feito.
-                <br />
-                Publicado.
-                <br />
-                No ar.
-              </>
-            ) : (
-              <>
-                Built.
-                <br />
-                Shipped.
-                <br />
-                Live.
-              </>
-            )}
+          <h2 id="titulo-projetos" className="trilho__titulo" aria-label={TITULO[idioma].join(' ')}>
+            <Palavras linhas={TITULO[idioma]} partir={estado === 'pronto'} />
           </h2>
 
           <p className="trilho__resumo">
@@ -162,7 +147,10 @@ export function Trilho({ idioma }: { readonly idioma: Idioma }) {
             onFocusCapture={aoFocar}
           >
             {cartoes.map((p, i) => (
-              <li className="cartao" key={p.id}>
+              <li
+                className={`cartao${desliza && i === indice ? ' cartao--perto' : ''}`}
+                key={p.id}
+              >
                 <div className="cartao__captura">
                   {p.id === SEM_CAPTURA ? (
                     <div className="cartao__placa" aria-hidden="true">
@@ -218,7 +206,11 @@ export function Trilho({ idioma }: { readonly idioma: Idioma }) {
 
           <div className="trilho__rodape" aria-hidden="true">
             <span>
-              {String(indice + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+              {/* `key` remonta o dígito a cada troca: é o que dispara a subida. */}
+              <span className="trilho__digito" key={indice}>
+                {String(indice + 1).padStart(2, '0')}
+              </span>{' '}
+              / {String(total).padStart(2, '0')}
             </span>
             <span className="trilho__barra" ref={barra} />
             <span className="trilho__atual">{atual ? atual.nome[idioma] : ''}</span>
