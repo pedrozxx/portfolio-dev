@@ -2,10 +2,11 @@
  * Experiência profissional. Fonte: currículo de Pedro Augusto Darolt.
  *
  * Regra que não se quebra: os sistemas da Norte Geradores são ferramentas
- * internas — o código é fechado e não existe link público. Aqui eles são
- * narrados com número e período, nunca apresentados como cartão com botão
- * "ver código" ou "abrir demo". Nenhum número neste arquivo pode ser estimado:
- * cada um está no currículo e é sustentável numa entrevista.
+ * internas e o código é fechado. Aqui eles são narrados com número e período,
+ * sem link nenhum. A única exceção mora fora deste arquivo: o Academy tem uma
+ * tela pública (o login), e por isso é cartão do trilho — só com "abrir o site",
+ * nunca com "ver código" (DESIGN.md §10.1). Nenhum número neste arquivo pode ser
+ * estimado: cada um está no currículo e é sustentável numa entrevista.
  */
 
 import type { Bilingue } from './projetos'

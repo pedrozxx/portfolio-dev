@@ -722,16 +722,8 @@ a {
   }
 }
 
-/* ---------- radar (herdado, agora só no cartão) ---------- */
+/* ---------- captura do cartão ---------- */
 
-.radar {
-  display: grid;
-  grid-template-columns: [texto] minmax(0, 1fr) [captura] minmax(0, 26rem);
-  gap: var(--e7);
-  align-items: start;
-  margin-block-start: var(--e6);
-}
-.radar__captura img,
 .cartao__captura img {
   aspect-ratio: var(--proporcao-captura);
   object-fit: cover;
@@ -1351,21 +1343,6 @@ a {
 /* ---------- responsivo ---------- */
 
 @media (max-width: 1023px) {
-  .radar {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* Zerar a colocação nomeada junto: as linhas `texto` e `captura` só existem na
-     grade de duas colunas, e mantidas aqui o navegador cria trilhas implícitas
-     com esses nomes, dimensionadas pelo conteúdo. */
-  .radar__captura,
-  .radar__texto {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-  .decisao {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--e2);
-  }
   .sobre__linha {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--e2);

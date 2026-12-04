@@ -1,11 +1,11 @@
 /**
- * Projetos públicos. Fonte: github.com/pedrozxx, verificado em 20/08/2026 —
- * todas as demos responderam HTTP 200.
+ * Os projetos que abrem o trilho, antes dos exercícios de `projetos-menores.ts`.
+ * Fonte: github.com/pedrozxx e os próprios sites, verificados em 04/12/2026.
  *
- * `destaque` marca o carro-chefe: recebe tratamento próprio no layout, não é
- * um cartão a mais na grade. `decisoes` só existe onde há decisão de engenharia
- * documentada e verificável no README do repositório — não inventar para
- * preencher, e não repetir a descrição em outras palavras.
+ * Um deles é sistema interno de empresa (o Academy, da Norte Geradores). Ele
+ * entra como cartão, mas com a regra de `fechado`: o site é público (abre na
+ * tela de login), o código não é. Por isso `repo` aceita `null` aqui — e o teste
+ * de conteúdo exige que todo `repo: null` venha com o motivo escrito.
  */
 
 export type Idioma = 'pt' | 'en'
@@ -13,122 +13,64 @@ export type Idioma = 'pt' | 'en'
 /** Texto que existe nos dois idiomas. Nunca deixar um lado vazio. */
 export type Bilingue = Readonly<Record<Idioma, string>>
 
-/** Sintoma → decisão → consequência. O formato existe para caber em 20 segundos. */
-export interface Decisao {
-  readonly rotulo: Bilingue
-  /**
-   * O carimbo de procedência que vai na margem, ao lado desta decisão.
-   *
-   * Mora AQUI, junto da afirmação que ele sustenta, e não num array paralelo
-   * indexado por posição. A primeira versão usava array paralelo e, na primeira
-   * renderização no navegador, dois carimbos apareceram ao lado da decisão
-   * errada — "medido: 4,4 s / 504" ao lado de "Ausência não é zero". Num site
-   * cuja tese é que toda afirmação tem procedência, procedência trocada é o
-   * pior defeito possível.
-   *
-   * Máximo 20 caracteres por linha, no máximo 2 linhas (DESIGN.md §6).
-   */
-  readonly fonte: string
-  readonly sintoma: Bilingue
-  readonly decisao: Bilingue
-  readonly consequencia: Bilingue
-}
-
 export interface Projeto {
   readonly id: string
-  readonly nome: string
-  readonly destaque: boolean
+  readonly nome: Bilingue
   readonly resumo: Bilingue
   readonly stack: readonly string[]
-  readonly repo: string
-  readonly demo: string | null
-  readonly imagem: string | null
+  /** `null` só com `fechado` preenchido: código fechado é narrado, nunca linkado. */
+  readonly repo: string | null
+  readonly demo: string
   readonly alt: Bilingue
-  readonly decisoes: readonly Decisao[]
+  /** O selo do cartão quando o código não é público. */
+  readonly fechado?: Bilingue
 }
 
 export const PROJETOS: readonly Projeto[] = [
   {
-    id: 'radar-licitacoes-pa',
-    nome: 'Radar de Licitações do Pará',
-    destaque: true,
+    id: 'norte-academy',
+    nome: { pt: 'Norte Geradores Academy', en: 'Norte Geradores Academy' },
     resumo: {
-      pt: 'As compras públicas do estado, do jeito que o governo publica — só que possível de filtrar. Os dados vêm do PNCP, a fonte oficial, recolhidos por um job diário.',
-      en: 'Public procurement in Pará, exactly as the government publishes it — only filterable. Data comes from PNCP, the official source, collected by a daily job.',
+      pt: 'Plataforma de cursos para os funcionários da Norte Geradores, com acesso por convite e cursos liberados por setor.',
+      en: 'Course platform for Norte Geradores employees, with invite-only access and courses unlocked by department.',
     },
-    stack: ['React 19', 'TypeScript', 'Vite', 'Python 3.12', 'FastAPI', 'httpx', 'Vitest', 'pytest', 'GitHub Actions'],
-    repo: 'https://github.com/pedrozxx/radar-licitacoes-pa',
-    demo: 'https://pedrozxx.github.io/radar-licitacoes-pa/',
-    imagem: 'radar-licitacoes-pa',
+    stack: ['Next.js', 'TypeScript', 'Prisma', 'SQLite', 'Vitest'],
+    repo: null,
+    demo: 'https://academy.nortegeradores.com.br/',
     alt: {
-      pt: 'Tela do Radar de Licitações do Pará: 174 licitações, R$ 677,5 milhões em valor estimado, 38 encerrando em até 3 dias, e um aviso de que a coleta está incompleta.',
-      en: 'Radar de Licitações do Pará screen: 174 tenders, R$ 677.5 million estimated value, 38 closing within 3 days, and a notice that the collection is incomplete.',
+      pt: 'Tela de login do Norte Geradores Academy, a única parte pública do sistema.',
+      en: 'Norte Geradores Academy login screen, the only public part of the system.',
     },
-    decisoes: [
-      {
-        rotulo: { pt: 'A origem mente', en: 'The source lies' },
-        fonte: 'PNCP · 200 + HTML',
-        sintoma: {
-          pt: 'O limite de requisições do PNCP responde 200 OK com corpo HTML, não 429.',
-          en: 'PNCP rate limiting answers 200 OK with an HTML body, not 429.',
-        },
-        decisao: {
-          pt: 'O cliente confere o content-type antes de interpretar a resposta.',
-          en: 'The client checks content-type before parsing the response.',
-        },
-        consequencia: {
-          pt: 'Sem isso o limite chega ao usuário como erro de parse, sem pista da causa. Travado em teste.',
-          en: 'Without it the limit reaches the user as a parse error with no clue why. Locked down by a test.',
-        },
-      },
-      {
-        rotulo: { pt: 'A coleta saiu do caminho', en: 'Collection left the request path' },
-        fonte: 'medido: 4,4 s / 504',
-        sintoma: {
-          pt: 'A API é lenta (4,4 s numa consulta de 10 dias) e cai — devolveu 504 por vários minutos.',
-          en: 'The API is slow (4.4 s for a 10-day query) and goes down — it returned 504 for several minutes.',
-        },
-        decisao: {
-          pt: 'Um job diário grava um JSON e o site lê esse arquivo.',
-          en: 'A daily job writes a JSON file and the site reads that file.',
-        },
-        consequencia: {
-          pt: 'O site abre instantaneamente e continua de pé com o PNCP fora do ar.',
-          en: 'The site opens instantly and stays up while PNCP is down.',
-        },
-      },
-      {
-        rotulo: { pt: 'Ausência não é zero', en: 'Absent is not zero' },
-        fonte: 'soma 169 de 174',
-        sintoma: {
-          pt: 'O PNCP manda null e 0 para "valor não informado".',
-          en: 'PNCP sends null and 0 for "amount not reported".',
-        },
-        decisao: {
-          pt: 'Vira null e aparece como "não informado" — nunca R$ 0,00.',
-          en: 'It becomes null and shows as "not reported" — never R$ 0.00.',
-        },
-        consequencia: {
-          pt: 'O total diz quantos registros entraram na conta: soma 169 de 174, o PNCP não informou valor em 5.',
-          en: 'The total states how many records it covers: 169 of 174 summed, PNCP reported no value for 5.',
-        },
-      },
-      {
-        rotulo: { pt: 'Orçamento de tempo', en: 'Time budget' },
-        fonte: 'README · orçamento',
-        sintoma: {
-          pt: 'O tempo total de uma coleta é imprevisível: depende de quantas modalidades respondem.',
-          en: 'The total time of a collection is unpredictable: it depends on how many modalities answer.',
-        },
-        decisao: {
-          pt: 'buscar() recebe um orçamento de tempo; se estourar, devolve o que tem e marca truncado.',
-          en: 'buscar() takes a time budget; if it runs out, it returns what it has and flags it as truncated.',
-        },
-        consequencia: {
-          pt: 'A interface avisa que a lista está incompleta em vez de fingir que é a lista inteira.',
-          en: 'The interface says the list is incomplete instead of pretending it is the whole list.',
-        },
-      },
-    ],
+    fechado: { pt: 'sistema interno · código fechado', en: 'internal system · closed source' },
+  },
+  {
+    id: 'ritmo',
+    nome: { pt: 'Ritmo', en: 'Ritmo' },
+    resumo: {
+      pt: 'Rotina em cinco pilares — faculdade, academia, dieta, estágio e dinheiro — num percurso de 90 dias. Instala na tela do iPhone e funciona sem internet.',
+      en: 'A daily routine across five pillars — college, gym, diet, internship and money — over a 90-day track. Installs on the iPhone home screen and works offline.',
+    },
+    stack: ['React', 'Vite', 'PWA', 'localStorage'],
+    repo: 'https://github.com/pedrozxx/ritmo',
+    demo: 'https://pedrozxx.github.io/ritmo/',
+    alt: {
+      pt: 'Tela de abertura do Ritmo: o nome do app, a frase "Rotina, dieta, treino e dinheiro num percurso de 90 dias" e a escolha de quem está usando.',
+      en: 'Ritmo opening screen: the app name, the line "Routine, diet, training and money over a 90-day track" and a choice of who is using it.',
+    },
+  },
+  {
+    id: 'roleta-russa',
+    nome: { pt: 'Roleta Russa', en: 'Russian Roulette' },
+    resumo: {
+      pt: 'Jogo de festa para um celular só, ou para decidir quem paga a conta. Cada jogador tem o próprio tambor, e a chance sobe a cada clique vazio.',
+      en: 'A party game for one shared phone, or for deciding who pays the bill. Each player has their own cylinder, and the odds rise with every empty click.',
+    },
+    stack: ['TypeScript', 'Vite', 'Vitest', 'PWA'],
+    repo: 'https://github.com/pedrozxx/Roleta-Russa',
+    demo: 'https://pedrozxx.github.io/Roleta-Russa/',
+    alt: {
+      pt: 'Tela inicial do Roleta Russa: o revólver desenhado, o campo para cadastrar jogadores, os dois modos de jogo e as câmaras por arma.',
+      en: 'Russian Roulette start screen: the drawn revolver, the field for adding players, the two game modes and the chambers per gun.',
+    },
   },
 ] as const

@@ -20,7 +20,7 @@ interface Props {
 
 // `import.meta.glob` com `eager` resolve os caminhos no build: o Vite dá a URL com
 // hash e nada é pedido em tempo de execução. Um caminho montado com string
-// quebraria em produção, onde o arquivo se chama radar-licitacoes-pa.C3f9a1.avif.
+// quebraria em produção, onde o arquivo se chama ritmo.C3f9a1.avif.
 const ARQUIVOS = import.meta.glob<string>('../assets/projetos/*.{avif,webp}', {
   eager: true,
   query: '?url',
@@ -38,7 +38,7 @@ function url(nome: string, formato: string, dobro = false): string | undefined {
  * A versão anterior era `[url(...), `${url(..., true)} 2x`].filter(Boolean)`, e o
  * `filter` ali era decorativo: quando a variante @2x não existe, a interpolação
  * já produziu a string `"undefined 2x"` — que é truthy e passa direto. Medido:
- * o atributo publicado virava `srcSet="/radar.avif, undefined 2x"`, e o
+ * o atributo publicado virava `srcSet="/captura.avif, undefined 2x"`, e o
  * navegador que escolhesse o candidato 2x pedia uma URL chamada `undefined`.
  *
  * Agora o descritor só é montado depois de a variante ser confirmada, e um

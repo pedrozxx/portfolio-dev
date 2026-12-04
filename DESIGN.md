@@ -39,7 +39,7 @@ e encolhe conforme a pessoa rola, uma frase entra por cima, uma faixa de tecnolo
 atravessa a tela, e só então começa o primeiro capítulo. O gesto que a página pede é
 rolar.
 
-- **Densidade 4.** Uma coisa por vez, em tela cheia. O oposto do `radar-licitacoes-pa`
+- **Densidade 4.** Uma coisa por vez, em tela cheia. O oposto de um painel de dados
   (densidade 8, muitos registros de uma vez) porque a função é outra: lá se consulta,
   aqui se percorre.
 - **Variância 7.** Escala tipográfica extrema entre o display e o corpo, blocos de
@@ -241,10 +241,11 @@ que recebe foco. **Nenhum container que hospede elemento focável pode ter
   `rel="noopener noreferrer"`, seta como parte do conteúdo. O sublinhado desce 3px no
   hover. **Proibido:** `<a>` vazio esticado por cima de texto que não pertence ao link.
 - **Cartão do trilho** — captura no topo, índice e selo, nome em display, resumo, faixa
-  técnica, dois destinos separados. Nunca o cartão inteiro clicável.
+  técnica, até dois destinos separados (sistema interno tem só o site, §10.1). Nunca o
+  cartão inteiro clicável.
   **Translúcido, não opaco**: o fundo é `color-mix(in oklab, var(--superficie) 54%,
   transparent)` e a borda é o fio estrutural a 55%, para o numeral fantasma e o papel
-  aparecerem através dele conforme desliza. Não há `backdrop-filter`: sete cartões com
+  aparecerem através dele conforme desliza. Não há `backdrop-filter`: nove cartões com
   desfoque de fundo movendo-se a cada quadro custam repintura inteira da pista, e o
   papel atrás é chapado — não há o que desfocar. Raio `10px` (o único lugar do site
   acima de `--raio`), captura recortada pelo mesmo raio em `.cartao__captura`
@@ -294,9 +295,11 @@ pagamento. Copiar o rótulo obrigaria a inventar capacidade, que é exatamente o
 defeito que estoura na primeira entrevista técnica. Fidelidade à referência para
 no ponto em que ela exigiria mentir.
 
-**O carro-chefe não tem mais capítulo próprio: entra como cartão 01 do trilho.**
-As quatro decisões de engenharia dele não cabem num cartão e saíram da página —
-continuam inteiras no README, a um clique. É a troca que esta direção cobra.
+**Não há carro-chefe.** O trilho abre com os projetos de `projetos.ts` — o Academy
+(sistema interno, §10.1), o Ritmo e o Roleta Russa — e segue com os exercícios de
+`projetos-menores.ts`. O Radar de Licitações saiu em 04/12/2026: o Pedro não mantém
+mais o projeto, e projeto abandonado no cartão 01 contradiz o que o capítulo 04 prova
+(o link funciona hoje).
 
 O `<h2>` é **sempre a palavra comum** — *Experiência*, *Projetos*, *Sobre*. Se o
 recrutador não achar "Experiência" num `Ctrl+F`, ou o ATS não indexar, a direção falhou
@@ -386,7 +389,7 @@ na posição de repouso — que é o estado base de cada camada (§1.1).
 
 Os valores derivados da rolagem são escritos **direto em custom properties**, por
 `requestAnimationFrame`, e o CSS os lê num `transform`. Guardá-los em `useState`
-re-renderizaria a árvore a cada quadro — sete cartões com imagem, sessenta vezes por
+re-renderizaria a árvore a cada quadro — nove cartões com imagem, sessenta vezes por
 segundo. Estado do React é para o que muda em **passos discretos**, como o índice do
 cartão corrente: seis vezes numa página inteira, não sessenta por segundo.
 
@@ -437,7 +440,7 @@ rolagem e mataria o `sticky` do palco — e só enquanto o deslizamento está at
 3. **Movimento reduzido.** Mesma coisa.
 4. **Sem JavaScript.** A lista nasce como lista com rolagem horizontal nativa.
 
-O contador `03 / 07`, a barra e o nome corrente são `aria-hidden`: quem não vê o
+O contador `03 / 09`, a barra e o nome corrente são `aria-hidden`: quem não vê o
 deslocamento não ganha nada com a posição dele, e a `<ul>` já anuncia o total.
 
 ---
@@ -485,8 +488,10 @@ quem escreveu o teste.
   júnior é trabalho de empresa júnior; a palavra empresta um porte que não houve.
 - **Quem tem código fechado explica por quê**, com a frase daquela entrada — nunca
   uma justificativa genérica repetida.
-- **Toda decisão de engenharia carrega procedência**, e nenhuma procedência se
-  repete: carimbo repetido é sinal de par trocado.
+- **Código fechado vem com o motivo.** Projeto sem repositório (`repo: null`) leva no
+  selo o porquê — no Academy, "sistema interno · código fechado" — e nunca um "ver
+  código". Sistema interno só vira cartão se tiver tela pública, e só com "abrir o
+  site"; sem tela pública, é narrado na Experiência, sem link.
 - **Todo número exibido é número**, não adjetivo.
 - **Todo projeto tem pelo menos um link.** Cartão sem saída não entra.
 

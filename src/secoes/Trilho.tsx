@@ -17,16 +17,16 @@ import { useTrilhoHorizontal } from '../hooks/useTrilhoHorizontal'
  * garantias estão no hook (`useTrilhoHorizontal`); aqui ficam as de marcação:
  *
  * - A lista é uma `<ul>` de verdade, rolável, com os cartões na ordem do DOM. O
- *   leitor de tela lê "lista de 7 itens" e navega normalmente.
- * - O contador `03 / 07`, a barra e o nome corrente são `aria-hidden`: quem não
+ *   leitor de tela lê "lista de 9 itens" e navega normalmente.
+ * - O contador `03 / 09`, a barra e o nome corrente são `aria-hidden`: quem não
  *   vê o deslocamento não ganha nada com a posição dele, e a lista já anuncia o
  *   total.
  */
 
 const SEM_CAPTURA = 'flappy-bird-pi'
 
+/** Só os nomes de captura que não batem com o id; o resto usa o próprio id. */
 const ARQUIVO_DA_CAPTURA: Record<string, string> = {
-  'radar-licitacoes-pa': 'radar-licitacoes-pa',
   'conversor-de-valor': 'conversor-de-valor',
   'mundo-pet': 'mundo-pet',
   'portal-de-noticias': 'portal-noticias',
@@ -52,55 +52,33 @@ interface Cartao {
   readonly nome: Bilingue
   readonly resumo: Bilingue
   readonly stack: readonly string[]
-  readonly repo: string
+  readonly repo: string | null
   readonly demo: string | null
   readonly selo: Bilingue
   readonly alt: Bilingue | null
 }
 
-
 /**
- * O carro-chefe entra como cartão 01, não como capítulo próprio.
+ * Os projetos de `PROJETOS` abrem o trilho, os exercícios vêm depois.
  *
- * As quatro decisões de engenharia dele (o rate limit que responde 200 com HTML,
- * o orçamento de tempo, "ausência não é zero") não cabem num cartão e por isso
- * saíram da página — continuam inteiras no README, a um clique do cartão. É a
- * troca que esta direção cobra: o formato é o do trilho, e o trilho não comporta
- * quatro parágrafos por item.
+ * O selo diz o estado do link: "no ar", "sem demo pública" ou, no sistema
+ * interno, o motivo de não haver código para ver.
  */
 function montarCartoes(): readonly Cartao[] {
-  const radar = PROJETOS.find((p) => p.destaque)
-  const lista: Cartao[] = []
+  const principais = PROJETOS.map((p) => ({
+    ...p,
+    selo: p.fechado ?? { pt: 'no ar', en: 'live' },
+  }))
 
-  if (radar) {
-    lista.push({
-      id: radar.id,
-      nome: { pt: radar.nome, en: radar.nome },
-      resumo: radar.resumo,
-      stack: radar.stack,
-      repo: radar.repo,
-      demo: radar.demo,
-      selo: { pt: 'dados abertos', en: 'open data' },
-      alt: radar.alt,
-    })
-  }
+  const menores = PROJETOS_MENORES.map((p) => ({
+    ...p,
+    selo: p.demo
+      ? { pt: 'no ar', en: 'live' }
+      : { pt: 'sem demo pública', en: 'no public demo' },
+    alt: null,
+  }))
 
-  for (const p of PROJETOS_MENORES) {
-    lista.push({
-      id: p.id,
-      nome: p.nome,
-      resumo: p.resumo,
-      stack: p.stack,
-      repo: p.repo,
-      demo: p.demo,
-      selo: p.demo
-        ? { pt: 'no ar', en: 'live' }
-        : { pt: 'sem demo pública', en: 'no public demo' },
-      alt: null,
-    })
-  }
-
-  return lista
+  return [...principais, ...menores]
 }
 
 export function Trilho({ idioma }: { readonly idioma: Idioma }) {
@@ -158,8 +136,8 @@ export function Trilho({ idioma }: { readonly idioma: Idioma }) {
 
           <p className="trilho__resumo">
             {idioma === 'pt'
-              ? `${total} projetos no repositório. Todos com link verificado em 20/08/2026 — e um deles serve dados públicos do Pará todo dia.`
-              : `${total} projects in the repository. Every link checked on 2026-08-20 — and one of them serves public data from Pará every day.`}
+              ? `${total} projetos, todos com link verificado em 04/12/2026. O primeiro roda dentro de uma empresa — por isso abre só na tela de login.`
+              : `${total} projects, every link checked on 2026-12-04. The first one runs inside a company — which is why it only opens to the login screen.`}
           </p>
 
           <p className="trilho__dica mono" aria-hidden="true">
@@ -227,9 +205,11 @@ export function Trilho({ idioma }: { readonly idioma: Idioma }) {
                         {t.abrirDemo}
                       </LinkExterno>
                     )}
-                    <LinkExterno href={p.repo} descreve={p.nome[idioma]}>
-                      {t.verCodigo}
-                    </LinkExterno>
+                    {p.repo && (
+                      <LinkExterno href={p.repo} descreve={p.nome[idioma]}>
+                        {t.verCodigo}
+                      </LinkExterno>
+                    )}
                   </p>
                 </div>
               </li>

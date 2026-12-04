@@ -1,13 +1,11 @@
 /**
  * Projetos publicados menores. Fonte: github.com/pedrozxx.
- * Todas as demos verificadas com HTTP 200 em 20/08/2026.
+ * Todas as demos verificadas com HTTP 200 em 04/12/2026.
  *
- * Estes NÃO recebem cartão com captura de tela grande. A auditoria de triagem foi
- * direta: Conversor, Agenda Pet Shop, Portal de Notícias e Sorteador são os mesmos
- * quatro exercícios de trilha que aparecem em dezenas de portfólios, e gastar
- * 156 px de imagem em cada um empurra o carro-chefe para fora da dobra. Entram
- * como lista compacta — uma linha cada, com demo e código — porque volume de
- * projeto publicado é sinal, mas não é o argumento.
+ * Entram no trilho DEPOIS dos projetos de `projetos.ts`. Conversor, Agenda Pet
+ * Shop, Portal de Notícias e Sorteador são exercícios de trilha de curso, os
+ * mesmos que aparecem em dezenas de portfólios: volume de projeto publicado é
+ * sinal, mas não é o argumento, e por isso nenhum deles abre a lista.
  *
  * Repositórios de estudo e forks de 2024 ficam de fora: estão no GitHub, e o link
  * para o perfil dá conta deles.

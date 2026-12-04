@@ -17,7 +17,7 @@ import { ArrowUpRight } from './icones'
 interface Props {
   readonly href: string
   readonly children: ReactNode
-  /** Completa o nome acessível: "Abrir o site" + " — Radar de Licitações do Pará". */
+  /** Completa o nome acessível: "Abrir o site" + " — Ritmo". */
   readonly descreve?: string
   readonly className?: string
   readonly novaAba?: boolean

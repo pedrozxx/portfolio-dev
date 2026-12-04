@@ -105,48 +105,24 @@ describe('links', () => {
 })
 
 describe('hierarquia', () => {
-  it('existe exatamente um carro-chefe', () => {
-    expect(PROJETOS.filter((p) => p.destaque)).toHaveLength(1)
-  })
-
-  it('o carro-chefe traz decisões de engenharia; sem elas ele é só mais um cartão', () => {
-    const destaque = PROJETOS.find((p) => p.destaque)
-    expect(destaque?.decisoes.length).toBeGreaterThanOrEqual(3)
-  })
-
   it('nenhum id se repete', () => {
     const ids = [...PROJETOS, ...PROJETOS_MENORES].map((p) => p.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 })
 
-describe('carimbo de procedência', () => {
-  const decisoes = PROJETOS.flatMap((p) => p.decisoes)
-
-  it('toda decisão tem procedência', () => {
-    expect(decisoes.length).toBeGreaterThan(0)
-    for (const d of decisoes) {
-      expect(d.fonte.trim().length, `"${d.rotulo.pt}" sem fonte`).toBeGreaterThan(0)
-    }
+/*
+ * O Academy é sistema interno: entra no trilho pela tela pública (o login), mas
+ * o código é fechado. A regra de "código fechado é narrado, nunca linkado" vale
+ * para ele também — e ela só se sustenta se as duas pontas andarem juntas.
+ */
+describe('código fechado', () => {
+  it.each(PROJETOS)('$id: sem repositório se e somente se o motivo está escrito', (p) => {
+    expect(p.repo === null, `${p.id}: repo e fechado discordam`).toBe(p.fechado !== undefined)
   })
 
-  it.each(decisoes)(
-    'a fonte de "$rotulo.pt" cabe na margem: 20 caracteres por linha, no máximo 2',
-    (d) => {
-      // A margem tem 12rem = 192px, e JetBrains Mono avança 0,6em: a 16px são
-      // 9,6px por caractere, logo 20 caracteres por linha. Passar disso quebra o
-      // alinhamento de linha de base, que é o argumento visual inteiro.
-      const linhas = d.fonte.split(String.fromCharCode(10))
-      expect(linhas.length).toBeLessThanOrEqual(2)
-      for (const linha of linhas) {
-        expect(linha.length, `"${linha}" tem ${linha.length} caracteres`).toBeLessThanOrEqual(20)
-      }
-    },
-  )
-
-  it('nenhuma procedência se repete — carimbo repetido é sinal de par trocado', () => {
-    const fontes = decisoes.map((d) => d.fonte)
-    expect(new Set(fontes).size).toBe(fontes.length)
+  it('existe pelo menos um projeto fechado para a regra valer alguma coisa', () => {
+    expect(PROJETOS.some((p) => p.fechado)).toBe(true)
   })
 })
 
