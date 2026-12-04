@@ -61,7 +61,6 @@ export function Contato({ idioma }: { readonly idioma: Idioma }) {
           <button
             type="button"
             className="contato__copiar mono"
-            data-copiado={copiado ? 'sim' : 'nao'}
             onClick={() => void copiar(EMAIL)}
           >
             <span className="contato__copiar-janela">

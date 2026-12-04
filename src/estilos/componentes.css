@@ -1457,7 +1457,8 @@ a {
 }
 /* Os dois rótulos na mesma célula: a largura é a do maior, e a troca não mexe
    no layout. O de fora da janela espera embaixo; ao copiar, os dois rolam para
-   cima (§7, item 6). */
+   cima (§7, item 6). Quem decide a posição é o `aria-hidden`: o rótulo que se
+   vê é sempre o que o leitor de tela lê, sem um segundo estado para divergir. */
 .contato__copiar-janela {
   display: inline-grid;
   overflow: clip;
@@ -1466,14 +1467,11 @@ a {
   grid-area: 1 / 1;
   transition: transform 0.24s var(--ease-out-expo);
 }
-.contato__copiar-janela > span:last-child {
-  transform: translate3d(0, 105%, 0);
-}
-.contato__copiar[data-copiado="sim"] .contato__copiar-janela > span:first-child {
+.contato__copiar-janela > span:first-child[aria-hidden] {
   transform: translate3d(0, -105%, 0);
 }
-.contato__copiar[data-copiado="sim"] .contato__copiar-janela > span:last-child {
-  transform: none;
+.contato__copiar-janela > span:last-child[aria-hidden] {
+  transform: translate3d(0, 105%, 0);
 }
 @media (prefers-reduced-motion: reduce) {
   .contato__copiar-janela > span {

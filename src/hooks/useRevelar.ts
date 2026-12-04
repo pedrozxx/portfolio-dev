@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from 'react'
  * era pintado, sumia e entrava de novo — a piscada que a regra do estado final
  * (§1.1) existe para impedir. Agora só se esconde o que ninguém está vendo.
  */
-export type Entrada = 'parado' | 'espera' | 'pronto'
+type Entrada = 'parado' | 'espera' | 'pronto'
 
 export function useRevelar<T extends HTMLElement>() {
   const alvo = useRef<T | null>(null)

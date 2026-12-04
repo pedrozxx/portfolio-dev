@@ -65,14 +65,9 @@ export function Cabecalho({ idioma }: Props) {
 
     // Crossfade de 280 ms pela View Transitions (§7, item 10). Sem suporte ou com
     // movimento reduzido, a troca é seca, como sempre foi.
-    if (
-      !('startViewTransition' in document) ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      trocar()
-      return
-    }
-    document.startViewTransition(trocar)
+    if ('startViewTransition' in document && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      document.startViewTransition(trocar)
+    else trocar()
   }
 
   return (

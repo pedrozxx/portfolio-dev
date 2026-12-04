@@ -4,8 +4,8 @@
  *
  * Um deles é sistema interno de empresa (o Academy, da Norte Geradores). Ele
  * entra como cartão, mas com a regra de `fechado`: o site é público (abre na
- * tela de login), o código não é. Por isso `repo` aceita `null` aqui — e o teste
- * de conteúdo exige que todo `repo: null` venha com o motivo escrito.
+ * tela de login), o código não é. Por isso `repo` aceita `null` aqui — e o tipo
+ * exige que todo `repo: null` venha com o motivo escrito (o CI roda o typecheck).
  */
 
 export type Idioma = 'pt' | 'en'
@@ -13,18 +13,18 @@ export type Idioma = 'pt' | 'en'
 /** Texto que existe nos dois idiomas. Nunca deixar um lado vazio. */
 export type Bilingue = Readonly<Record<Idioma, string>>
 
-export interface Projeto {
+export type Projeto = {
   readonly id: string
   readonly nome: Bilingue
   readonly resumo: Bilingue
   readonly stack: readonly string[]
-  /** `null` só com `fechado` preenchido: código fechado é narrado, nunca linkado. */
-  readonly repo: string | null
   readonly demo: string
   readonly alt: Bilingue
-  /** O selo do cartão quando o código não é público. */
-  readonly fechado?: Bilingue
-}
+} & (
+  | { readonly repo: string; readonly fechado?: never }
+  /** Código fechado é narrado, nunca linkado: `fechado` é o selo do cartão. */
+  | { readonly repo: null; readonly fechado: Bilingue }
+)
 
 export const PROJETOS: readonly Projeto[] = [
   {

@@ -22,30 +22,21 @@ export function Palavras({
   readonly linhas: readonly string[]
   readonly partir: boolean
 }) {
-  if (!partir) {
-    return linhas.map((linha, l) => (
-      <Fragment key={l}>
-        {l > 0 && <br />}
-        {linha}
-      </Fragment>
-    ))
-  }
   let i = 0
-  return (
-    <span aria-hidden="true">
-      {linhas.map((linha, l) => (
-        <Fragment key={l}>
-          {l > 0 && <br />}
-          {linha.split(' ').map((palavra, p) => (
+  const texto = linhas.map((linha, l) => (
+    <Fragment key={l}>
+      {l > 0 && <br />}
+      {partir
+        ? linha.split(' ').map((palavra, p) => (
             <Fragment key={p}>
               {p > 0 && ' '}
               <span className="palavra">
                 <span style={{ '--i': i++ } as CSSProperties}>{palavra}</span>
               </span>
             </Fragment>
-          ))}
-        </Fragment>
-      ))}
-    </span>
-  )
+          ))
+        : linha}
+    </Fragment>
+  ))
+  return partir ? <span aria-hidden="true">{texto}</span> : texto
 }

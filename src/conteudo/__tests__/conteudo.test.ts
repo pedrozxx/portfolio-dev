@@ -111,21 +111,6 @@ describe('hierarquia', () => {
   })
 })
 
-/*
- * O Academy é sistema interno: entra no trilho pela tela pública (o login), mas
- * o código é fechado. A regra de "código fechado é narrado, nunca linkado" vale
- * para ele também — e ela só se sustenta se as duas pontas andarem juntas.
- */
-describe('código fechado', () => {
-  it.each(PROJETOS)('$id: sem repositório se e somente se o motivo está escrito', (p) => {
-    expect(p.repo === null, `${p.id}: repo e fechado discordam`).toBe(p.fechado !== undefined)
-  })
-
-  it('existe pelo menos um projeto fechado para a regra valer alguma coisa', () => {
-    expect(PROJETOS.some((p) => p.fechado)).toBe(true)
-  })
-})
-
 describe('números', () => {
   it('todo número exibido é um número, não um adjetivo', () => {
     const numeros = EXPERIENCIA.flatMap((c) =>
