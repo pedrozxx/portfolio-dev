@@ -58,8 +58,8 @@ export function useRevelar<T extends HTMLElement>() {
   useEffect(() => {
     const el = alvo.current
     if (estado !== 'pronto' || !el) return
-    // Só as animações da entrada: as de rolagem (o numeral) e as infinitas (a
-    // seta que pulsa) nunca terminam. `allSettled`, porque uma animação
+    // Só as animações da entrada: as de rolagem (o numeral, as figuras) e as infinitas (a
+    // faixa, se um dia entrar aqui) nunca terminam. `allSettled`, porque uma animação
     // cancelada no meio — preferência de movimento mudou — também é fim.
     const entrada = el
       .getAnimations({ subtree: true })

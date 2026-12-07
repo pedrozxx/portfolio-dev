@@ -362,7 +362,7 @@ Movem-se dez coisas. Só `transform`, `opacity` e `color` — nunca `width`, `he
    elemento, que forçaria recálculo de layout a cada quadro.
 3. **Marquee**, duas fitas em sentidos opostos, 46s e 58s por volta, `linear`, que
    **só andam com a rolagem**: no sentido dela, mais rápido quanto mais rápida (até 5×),
-   e param sozinhas em ~600ms quando ela para. Paradas por padrão porque movimento que
+   e assentam em ~600ms quando ela para (pausam de vez em até ~1,3s). Paradas por padrão porque movimento que
    começa sozinho e dura mais de 5s pede um jeito de pausar (WCAG 2.2.2, nível A) — e
    movimento que a pessoa conduz, não; é também o movimento contando a ação. Até 04/12/2026
    corriam num laço infinito, sem pausa. `useAceleraComRolagem` não cria animação: toca,
@@ -389,12 +389,15 @@ Movem-se dez coisas. Só `transform`, `opacity` e `color` — nunca `width`, `he
    aproxima 4% dentro do recorte (0,6s, só com `hover: hover`); o botão de copiar rola
    o rótulo e entra "copiado" (240ms) — os dois rótulos ficam no DOM, e o que está fora
    da janela sai da árvore de acessibilidade.
-7. **Flutuação das figuras (§6.2):** cada camada levita num laço `translateY` de
-   ±5px, `ease-in-out`, alternado, infinito, com durações **diferentes por camada**
-   (5,4s · 6,6s · 7,8s) para as três nunca subirem juntas. O que anima é o `<g>` da
-   camada, via `transform` em CSS, porque o que precisa mover é a camada e não a
-   figura inteira. O contêiner da figura **não** anima, para o `perspective` do
-   item 8 ficar parado.
+7. **Flutuação das figuras (§6.2):** cada camada sobe e desce ±5px (`translateY`,
+   `ease-in-out`, alternado) **enquanto a figura atravessa a tela**, ligada à rolagem
+   nativa por `animation-timeline: view()`, como o numeral do item 9 — e um número de
+   voltas **diferente por camada** (3 · 4 · 5, prop `voltas` da `Camada`) para as três
+   nunca subirem juntas. Parada, a página não se move; sem suporte, a figura fica em
+   repouso. Até 07/12/2026 era um laço infinito no tempo (5,4s · 6,6s · 7,8s), e saiu
+   pelo mesmo motivo da faixa (item 3). O que anima é o `<g>` da camada, via
+   `transform` em CSS, porque o que precisa mover é a camada e não a figura inteira. O
+   contêiner da figura **não** anima, para o `perspective` do item 8 ficar parado.
 8. **Paralaxe do ponteiro:** só com `(hover: hover) and (pointer: fine)`. O hook
    `useParalaxe` ouve `pointermove` na **seção inteira** (não na figura: a pessoa
    está lendo o texto, e a figura responder ao lado é o que a faz parecer parte da
@@ -410,6 +413,13 @@ Movem-se dez coisas. Só `transform`, `opacity` e `color` — nunca `width`, `he
    suporte, fica parado.
 10. **Troca de tema:** crossfade de 280ms pela View Transitions. Sem suporte, ou com
     movimento reduzido, a troca é seca.
+
+**Nada anda sozinho por mais de 5s** (WCAG 2.2.2, nível A). O que se move sem a
+pessoa pedir é curto e para: a seta de "role para entrar" pulsa **duas vezes** (4,8s)
+e para no estado base; a seta do trilho não pulsa. Movimento contínuo só existe
+conduzido pela rolagem (itens 3, 7 e 9) ou pelo ponteiro (item 8). O `movimento reduzido`
+do sistema não basta como saída: a faixa já o respeitava e mesmo assim corria sem
+pausa. Um teste cobra a regra: todo `infinite` no CSS tem de nascer `paused`.
 
 **Os itens 7 e 8 param inteiros em `prefers-reduced-motion`**, e a figura fica parada
 na posição de repouso — que é o estado base de cada camada (§1.1).

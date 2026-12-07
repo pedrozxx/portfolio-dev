@@ -379,18 +379,16 @@ a {
   text-align: center;
   max-inline-size: calc(100vw - 2 * var(--recuo-pagina));
 }
+/* Duas vezes (4,8s) e para: em laço, seria movimento que começa sozinho e dura
+   mais de 5s sem jeito de pausar (WCAG 2.2.2). As pontas são o estado base, então
+   o fim não salta (§1.1). */
 .abertura__dica span:last-child {
-  animation: pulsar 2.4s var(--ease-in-out-cubic) infinite;
+  animation: pulsar 2.4s var(--ease-in-out-cubic) 2;
 }
 @keyframes pulsar {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.6;
-  }
   50% {
     transform: translateY(6px);
-    opacity: 1;
+    opacity: 0.6;
   }
 }
 
@@ -728,8 +726,21 @@ a {
   transform: translate(var(--dx), var(--dy));
   transition: transform 0.7s var(--ease-out-expo);
 }
-.fig__flutua {
-  animation: flutuar var(--flutua, 6s) ease-in-out var(--flutua-atraso, 0s) infinite alternate;
+/*
+ * A flutuação anda com a rolagem (§7, item 7): cada camada sobe e desce ±5px
+ * `--voltas` vezes enquanto a figura atravessa a tela, um número por camada para
+ * as três nunca subirem juntas. Parada, ela não se move: sem suporte ou com
+ * movimento reduzido, é a figura em repouso. `animation-timeline` depois do
+ * shorthand, que o zera.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fig__flutua {
+      animation: flutuar ease-in-out alternate both;
+      animation-iteration-count: var(--voltas);
+      animation-timeline: view();
+    }
+  }
 }
 @keyframes flutuar {
   from {
@@ -831,9 +842,6 @@ a {
 
 /* Movimento reduzido: a figura fica em repouso, que é o estado base (§1.1). */
 @media (prefers-reduced-motion: reduce) {
-  .fig__flutua {
-    animation: none;
-  }
   .figura__palco,
   .fig__camada {
     transition: none;
@@ -920,8 +928,6 @@ a {
 }
 .trilho__seta {
   color: var(--acento);
-  display: inline-block;
-  animation: pulsar 2.4s var(--ease-in-out-cubic) infinite;
 }
 
 .trilho__pista {

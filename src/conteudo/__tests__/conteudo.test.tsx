@@ -119,11 +119,28 @@ describe('hierarquia', () => {
  * de 3.600 — e typecheck, teste e build passaram.
  */
 describe('os dois idiomas', () => {
-  it('o script inline do <head> é o mesmo', () => {
-    const script = (arq: string) =>
-      readFileSync(resolve(__dirname, '../../..', arq), 'utf8').match(/<script>[^<]*<\/script>/)?.[0]
-    expect(script('index.html')).toBeDefined()
-    expect(script('en/index.html')).toBe(script('index.html'))
+  it('os scripts inline do <head> são os mesmos', () => {
+    const scripts = (arq: string) =>
+      readFileSync(resolve(__dirname, '../../..', arq), 'utf8').match(/<script>[^<]*<\/script>/g)
+    expect(scripts('index.html')).toHaveLength(1)
+    expect(scripts('en/index.html')).toEqual(scripts('index.html'))
+  })
+})
+
+/*
+ * Laço infinito que anda sozinho é movimento automático de mais de 5s sem jeito de
+ * pausar (WCAG 2.2.2, DESIGN.md §7). O único laço do site, a faixa, nasce `paused`
+ * e só anda com a rolagem; as setas pulsam duas vezes e as figuras andam com a
+ * rolagem. Este teste é o que impede um `infinite` novo de voltar calado.
+ */
+describe('movimento', () => {
+  it('todo laço infinito nasce parado', () => {
+    const css = ['base.css', 'componentes.css']
+      .map((arq) => readFileSync(resolve(__dirname, '../../estilos', arq), 'utf8'))
+      .join('\n')
+    const lacos = css.match(/animation(-iteration-count)?:[^;]*infinite[^;]*;/g) ?? []
+    expect(lacos.length).toBeGreaterThan(0)
+    for (const laco of lacos) expect(laco).toContain('paused')
   })
 })
 
