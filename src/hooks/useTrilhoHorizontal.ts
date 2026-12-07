@@ -45,12 +45,28 @@ interface Retorno {
    * cartões com imagem a cada quadro e derrubou a página para 1 fps.
    */
   readonly indice: number
-  /** Liga a altura extra e o `sticky`. `false` no celular e sem JS. */
+  /** Liga a medição e o deslizamento. `false` no celular, sem JS e com movimento
+   *  reduzido — as mesmas condições em que o CSS tira a altura extra. */
   readonly ativo: boolean
   /** Liga o deslocamento por `transform`. Desliga quando o foco entra na lista. */
   readonly desliza: boolean
   /** Ligue no `onFocusCapture` da lista. */
   readonly aoFocar: (evento: React.FocusEvent) => void
+}
+
+/*
+ * Centraliza o CARTÃO do elemento focado, não o elemento. O cartão é a área de
+ * snap da lista (`scroll-snap-align: center` com `mandatory`): rolar até o link
+ * deixava o snap devolver a lista ao cartão anterior, e o segundo link de um
+ * cartão cortado na borda ganhava foco em x=1432–1586 numa janela de 1440
+ * (medido, já no main). Centralizado o cartão, os links dele cabem juntos.
+ *
+ * `block: 'nearest'` para não mexer na rolagem vertical da página, que é o que
+ * mantém o palco preso; `behavior: 'instant'` porque foco não é lugar de
+ * animação — quem navega por teclado quer chegar, não assistir.
+ */
+function trazerAVista(el: HTMLElement) {
+  ;(el.closest('li') ?? el).scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
 }
 
 export function useTrilhoHorizontal(quantidade: number): Retorno {
@@ -143,7 +159,22 @@ export function useTrilhoHorizontal(quantidade: number): Retorno {
        * classe: renomear `.trilho__lista` no CSS passava batido no TypeScript e
        * matava a animação em silêncio, porque o `if (pista)` engolia a falha.
        */
-      if (lista.current) lista.current.style.setProperty('--trilho', String(avanco * largura))
+      if (lista.current) {
+        lista.current.style.setProperty('--trilho', String(avanco * largura))
+        /*
+         * Profundidade (DESIGN.md §8): quão longe cada cartão está do foco, de 0
+         * (é o corrente) a 1 (um cartão ou mais de distância). O foco anda junto
+         * com o contador — `avanco × (n − 1)` é o mesmo número que o arredonda —,
+         * então o cartão aceso é sempre o que o rodapé anuncia. Um número por
+         * cartão, escrito no próprio cartão; escala e deslocamento são do CSS.
+         */
+        const cartoes = lista.current.children
+        const foco = avanco * (cartoes.length - 1)
+        for (let i = 0; i < cartoes.length; i++) {
+          const distancia = Math.min(1, Math.abs(i - foco))
+          ;(cartoes[i] as HTMLElement).style.setProperty('--distancia', distancia.toFixed(3))
+        }
+      }
       if (barra.current) barra.current.style.setProperty('--trilho-avanco', String(avanco))
 
       // O índice muda em passos: só aí vale acordar o React.
@@ -212,7 +243,8 @@ export function useTrilhoHorizontal(quantidade: number): Retorno {
     if (!porTeclado) return
 
     recemFocado.current = alvo
-    setFocado(true)
+    if (focado) trazerAVista(alvo)
+    else setFocado(true)
   }
 
   /*
@@ -225,15 +257,10 @@ export function useTrilhoHorizontal(quantidade: number): Retorno {
    * `overflow` virava `auto`, e mesmo assim o link do último cartão continuava em
    * x=2122 numa janela de 1440. Este efeito refaz a conta com o layout novo.
    *
-   * `block: 'nearest'` para não mexer na rolagem vertical da página, que é o que
-   * mantém o palco preso; `behavior: 'instant'` porque foco não é lugar de
-   * animação — quem navega por teclado quer chegar, não assistir.
+   * Daí em diante cada foco de teclado passa por `trazerAVista` (em `aoFocar`).
    */
   useEffect(() => {
-    if (!focado) return
-    const el = recemFocado.current
-    if (!el) return
-    el.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
+    if (focado && recemFocado.current) trazerAVista(recemFocado.current)
   }, [focado])
 
 

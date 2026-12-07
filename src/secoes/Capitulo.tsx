@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useRevelar } from '../hooks/useRevelar'
+import { Palavras } from '../componentes/Palavras'
 
 /**
  * Casca de capítulo: numeral fantasma ao fundo, sobrancelha numerada, título e
@@ -36,13 +37,13 @@ export function Capitulo({
   semMovimento = false,
   classe,
 }: Props) {
-  const { alvo, revelado } = useRevelar<HTMLElement>()
+  const { alvo, estado } = useRevelar<HTMLElement>()
 
   return (
     <section
       id={id}
       ref={semMovimento ? undefined : alvo}
-      className={`capitulo${classe ? ` ${classe}` : ''} entra${!semMovimento && revelado ? ' entra--pronto' : ''}`}
+      className={`capitulo${classe ? ` ${classe}` : ''} entra--${estado}`}
       aria-labelledby={`titulo-${id}`}
     >
       <span className="capitulo__fantasma" aria-hidden="true">
@@ -54,8 +55,8 @@ export function Capitulo({
           <span className="capitulo__numero">{numero}</span>
           <span>{sobrancelha}</span>
         </p>
-        <h2 id={`titulo-${id}`} className="capitulo__titulo">
-          {titulo}
+        <h2 id={`titulo-${id}`} className="capitulo__titulo" aria-label={estado === 'pronto' ? titulo : undefined}>
+          <Palavras linhas={[titulo]} partir={estado === 'pronto'} />
         </h2>
         {children}
       </div>

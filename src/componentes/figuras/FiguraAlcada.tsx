@@ -16,7 +16,7 @@ export function FiguraAlcada() {
   return (
     <svg className="fig" viewBox="0 0 640 480" focusable="false">
       {/* fundo: trilha de registro */}
-      <Camada profundidade={6} duracao="7.8s" atraso="-3.1s">
+      <Camada profundidade={6} voltas={3}>
         <rect className="fig__painel" x="70" y="352" width="500" height="88" rx="8" />
         <rect className="fig__acento" x="86" y="368" width="12" height="12" rx="3" />
         <rect className="fig__barra" x="108" y="371" width="200" height="6" rx="3" />
@@ -30,7 +30,7 @@ export function FiguraAlcada() {
       </Camada>
 
       {/* meio: proposta e portão de alçada */}
-      <Camada profundidade={12} duracao="6.6s" atraso="-1.7s">
+      <Camada profundidade={12} voltas={4}>
         <rect className="fig__painel" x="50" y="120" width="180" height="150" rx="8" />
         <circle className="fig__acento-fio" cx="70" cy="142" r="8" />
         <circle className="fig__acento" cx="70" cy="142" r="2.5" />
@@ -53,7 +53,7 @@ export function FiguraAlcada() {
       </Camada>
 
       {/* frente: a conversa no Telegram */}
-      <Camada profundidade={20} duracao="5.4s">
+      <Camada profundidade={20} voltas={5}>
         <path
           className="fig__painel fig__painel--alta"
           d="M416 120 H554 A16 16 0 0 1 570 136 V212 A16 16 0 0 1 554 228 H434 L416 242 V228 A16 16 0 0 1 400 212 V136 A16 16 0 0 1 416 120 Z"

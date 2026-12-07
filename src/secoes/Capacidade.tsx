@@ -5,6 +5,7 @@ import { Figura } from '../componentes/Figura'
 import { FiguraAlcada, FiguraCamadas, FiguraCaptacao } from '../componentes/figuras'
 import { useRevelar } from '../hooks/useRevelar'
 import { useParalaxe } from '../hooks/useParalaxe'
+import { Palavras } from '../componentes/Palavras'
 
 /**
  * Um dos três capítulos numerados que abrem a página — o equivalente às três
@@ -28,7 +29,7 @@ const FIGURAS = {
 } as const
 
 export function Capacidade({ dados, idioma }: { readonly dados: Dados; readonly idioma: Idioma }) {
-  const { alvo, revelado } = useRevelar<HTMLElement>()
+  const { alvo, estado } = useRevelar<HTMLElement>()
   const palco = useParalaxe(alvo)
   const Desenho = FIGURAS[dados.figura]
 
@@ -42,7 +43,7 @@ export function Capacidade({ dados, idioma }: { readonly dados: Dados; readonly 
     <section
       id={dados.id}
       ref={alvo}
-      className={`capitulo capacidade entra${revelado ? ' entra--pronto' : ''}`}
+      className={`capitulo capacidade entra--${estado}`}
       aria-labelledby={`titulo-${dados.id}`}
     >
       <span className="capitulo__fantasma" aria-hidden="true">
@@ -58,8 +59,12 @@ export function Capacidade({ dados, idioma }: { readonly dados: Dados; readonly 
             <span>{dados.sobrancelha[idioma]}</span>
           </p>
 
-          <h2 id={`titulo-${dados.id}`} className="capitulo__titulo capacidade__titulo">
-            {dados.titulo[idioma]}
+          <h2
+            id={`titulo-${dados.id}`}
+            className="capitulo__titulo capacidade__titulo"
+            aria-label={estado === 'pronto' ? dados.titulo[idioma] : undefined}
+          >
+            <Palavras linhas={[dados.titulo[idioma]]} partir={estado === 'pronto'} />
           </h2>
 
           <p className="capitulo__texto capacidade__texto">{dados.texto[idioma]}</p>

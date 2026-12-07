@@ -28,25 +28,11 @@
     return f;
   });
 
-  // Onde o capitulo 01 comeca — o DESIGN.md exige que o carro-chefe caia dentro
-  // do primeiro scroll num notebook 1366x768, senao o hero encolhe.
+  // Onde o capitulo 01 comeca, em cada largura.
   window.ondeComecaOCapitulo01 = function () {
     return frames.map(f => {
-      const d = f.contentDocument;
-      const el = d.getElementById('radar');
-      return { largura: Number(f.dataset.largura), topoDoRadar: el ? Math.round(el.getBoundingClientRect().top + f.contentWindow.scrollY) : null };
-    });
-  };
-
-  // Quantas procedencias aparecem sem rolar — a assinatura tem de sobreviver ao celular.
-  window.procedenciasAcimaDaDobra = function (alturaViewport) {
-    return frames.map(f => {
-      const d = f.contentDocument;
-      const vistas = [...d.querySelectorAll('.regua__fonte, .aparato')].filter(n => {
-        const r = n.getBoundingClientRect();
-        return r.top < alturaViewport && r.bottom > 0 && r.width > 0;
-      });
-      return { largura: Number(f.dataset.largura), procedenciasVisiveis: vistas.length };
+      const el = f.contentDocument.querySelector('.capitulo');
+      return { largura: Number(f.dataset.largura), topoDoCapitulo01: el ? Math.round(el.getBoundingClientRect().top + f.contentWindow.scrollY) : null };
     });
   };
 

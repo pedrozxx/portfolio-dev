@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { ArrowUpRight } from './icones'
 
 /**
@@ -16,8 +15,9 @@ import { ArrowUpRight } from './icones'
 
 interface Props {
   readonly href: string
-  readonly children: ReactNode
-  /** Completa o nome acessível: "Abrir o site" + " — Radar de Licitações do Pará". */
+  /** Texto, não JSX: ele também compõe o `aria-label`, e JSX ali viraria "[object Object]". */
+  readonly children: string
+  /** Completa o nome acessível: "Abrir o site" + " — Ritmo". */
   readonly descreve?: string
   readonly className?: string
   readonly novaAba?: boolean
@@ -44,15 +44,13 @@ export function LinkExterno({ href, children, descreve, className, novaAba = tru
       href={href}
       className={classe}
       {...alvo}
-      {...(descreve ? { 'aria-label': `${textoDe(children)} — ${descreve}` } : {})}
+      {...(descreve ? { 'aria-label': `${children} — ${descreve}` } : {})}
     >
       {children}
-      <ArrowUpRight />
+      {/* A janela recorta a seta quando ela sai pela diagonal e volta (§7, item 6). */}
+      <span className="link-externo__seta">
+        <ArrowUpRight />
+      </span>
     </a>
   )
-}
-
-/** Extrai o texto de um filho simples, para compor o aria-label sem duplicar string. */
-function textoDe(filho: ReactNode): string {
-  return typeof filho === 'string' ? filho : String(filho ?? '')
 }

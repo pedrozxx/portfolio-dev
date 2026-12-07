@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Palavras } from '../../componentes/Palavras'
 import { PROJETOS, type Bilingue } from '../projetos'
 import { PROJETOS_MENORES } from '../projetos-menores'
 import { EXPERIENCIA } from '../experiencia'
@@ -105,48 +107,68 @@ describe('links', () => {
 })
 
 describe('hierarquia', () => {
-  it('existe exatamente um carro-chefe', () => {
-    expect(PROJETOS.filter((p) => p.destaque)).toHaveLength(1)
-  })
-
-  it('o carro-chefe traz decisões de engenharia; sem elas ele é só mais um cartão', () => {
-    const destaque = PROJETOS.find((p) => p.destaque)
-    expect(destaque?.decisoes.length).toBeGreaterThanOrEqual(3)
-  })
-
   it('nenhum id se repete', () => {
     const ids = [...PROJETOS, ...PROJETOS_MENORES].map((p) => p.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 })
 
-describe('carimbo de procedência', () => {
-  const decisoes = PROJETOS.flatMap((p) => p.decisoes)
+/*
+ * `index.html` e `en/index.html` são dois arquivos com o mesmo <head>. Uma linha
+ * nova no script inline de um só já deixou o trilho do /en/ com 1.084px no lugar
+ * de 3.600 — e typecheck, teste e build passaram. E a classe `js` tem de vir do
+ * <head>, não do bundle: posta pelo bundle, a recarga no meio do trilho caía
+ * 2.516px adiante (DESIGN.md §8). Sem o `__app` do entry-client, o <head> a tira
+ * no `load` e o trilho vira lista em toda visita.
+ */
+describe('os dois idiomas', () => {
+  const ler = (arq: string) => readFileSync(resolve(__dirname, '../../..', arq), 'utf8')
+  const scripts = (arq: string) => ler(arq).match(/<script>[^<]*<\/script>/g)
 
-  it('toda decisão tem procedência', () => {
-    expect(decisoes.length).toBeGreaterThan(0)
-    for (const d of decisoes) {
-      expect(d.fonte.trim().length, `"${d.rotulo.pt}" sem fonte`).toBeGreaterThan(0)
-    }
+  it('os scripts inline do <head> são os mesmos', () => {
+    expect(scripts('index.html')).toHaveLength(1)
+    expect(scripts('en/index.html')).toEqual(scripts('index.html'))
   })
 
-  it.each(decisoes)(
-    'a fonte de "$rotulo.pt" cabe na margem: 20 caracteres por linha, no máximo 2',
-    (d) => {
-      // A margem tem 12rem = 192px, e JetBrains Mono avança 0,6em: a 16px são
-      // 9,6px por caractere, logo 20 caracteres por linha. Passar disso quebra o
-      // alinhamento de linha de base, que é o argumento visual inteiro.
-      const linhas = d.fonte.split(String.fromCharCode(10))
-      expect(linhas.length).toBeLessThanOrEqual(2)
-      for (const linha of linhas) {
-        expect(linha.length, `"${linha}" tem ${linha.length} caracteres`).toBeLessThanOrEqual(20)
-      }
+  it('o <head> põe `js` e só a tira se o bundle não marcou `__app`', () => {
+    const [script] = scripts('index.html') ?? []
+    expect(script).toContain("classList.add('js')")
+    expect(script).toMatch(/if\(!window\.__app\)\w+\.classList\.remove\('js'\)/)
+    expect(ler('src/entry-client.tsx')).toContain('Object.assign(window, { __app: true })')
+  })
+})
+
+/*
+ * A imagem que o LinkedIn e o WhatsApp mostram é gerada à parte (scripts/og.mjs)
+ * e ficou dizendo "7 projetos publicados" quando o trilho passou a ter 9.
+ */
+describe('imagem de compartilhamento', () => {
+  it.each(['scripts/og-cartao.html', 'scripts/og-cartao-en.html'])(
+    '%s anuncia quantos projetos o trilho tem',
+    (arq) => {
+      const html = readFileSync(resolve(__dirname, '../../..', arq), 'utf8')
+      const anunciado = html.match(/<span class="valor">(\d+)<\/span><span class="rot" id="r2">/)?.[1]
+      expect(Number(anunciado)).toBe(PROJETOS.length + PROJETOS_MENORES.length)
     },
   )
+})
 
-  it('nenhuma procedência se repete — carimbo repetido é sinal de par trocado', () => {
-    const fontes = decisoes.map((d) => d.fonte)
-    expect(new Set(fontes).size).toBe(fontes.length)
+/*
+ * O título só se parte em palavras durante a entrada. Partido em caixas
+ * `inline-block`, o Ctrl+F do Chrome não acha a frase inteira (medido: achava
+ * "Ponta" e não "Ponta a ponta."). Parado, tem que ser texto corrido.
+ */
+describe('Palavras', () => {
+  it('parado, o título é texto corrido, com <br> só entre linhas', () => {
+    expect(renderToStaticMarkup(<Palavras linhas={['Feito.', 'No ar.']} partir={false} />)).toBe(
+      'Feito.<br/>No ar.',
+    )
+  })
+
+  it('partido, cada palavra é uma caixa, e o conjunto sai da árvore de acessibilidade', () => {
+    const html = renderToStaticMarkup(<Palavras linhas={['Ponta a ponta.']} partir />)
+    expect(html.startsWith('<span aria-hidden="true">')).toBe(true)
+    expect(html.match(/class="palavra"/g)).toHaveLength(3)
   })
 })
 
@@ -222,6 +244,9 @@ describe('citações ao DESIGN.md', () => {
       'src/componentes/Botao.tsx',
       'src/componentes/Marcadores.tsx',
       'src/componentes/LinkExterno.tsx',
+      'src/componentes/Palavras.tsx',
+      'src/hooks/useAceleraComRolagem.ts',
+      'src/hooks/useRevelar.ts',
       'src/conteudo/projetos.ts',
       'src/estilos/tokens.css',
       'src/secoes/Colofao.tsx',

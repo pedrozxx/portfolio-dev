@@ -9,7 +9,7 @@
 // Roda depois do build, sobre dist/ — ou seja, sobre o que o visitante recebe,
 // não sobre o JSX. Se algum item falhar, o build para.
 
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseHTML } from 'linkedom'
@@ -160,6 +160,22 @@ for (const { arquivo, lang } of PAGINAS) {
       `${document.querySelectorAll('img').length} imagens, ` +
       `${niveis.length} headings, ${corpo.length} caracteres de texto estático`,
   )
+}
+
+/*
+ * Nada anda sozinho por mais de 5s (WCAG 2.2.2, DESIGN.md §7): todo laço infinito
+ * nasce `paused` e só anda conduzido pela rolagem. Lido no CSS publicado, não no
+ * fonte, porque as classes de animação do Tailwind só existem aqui, e o laço delas
+ * mora numa variável (`--animate-…: … infinite`), não no `animation:` — por isso
+ * vale qualquer declaração. (Não escreva o nome inteiro de uma dessas classes em
+ * arquivo do repositório: o Tailwind v4 varre tudo fora do .gitignore e a gera.)
+ */
+const pastaCss = resolve(raiz, 'dist/assets')
+for (const arq of (await readdir(pastaCss)).filter((a) => a.endsWith('.css'))) {
+  const css = await readFile(resolve(pastaCss, arq), 'utf8')
+  for (const laco of css.match(/[\w-]+:[^;{}]*infinite[^;{}]*/g) ?? []) {
+    if (!laco.includes('paused')) reprovar(`dist/assets/${arq}`, 'laço infinito', `"${laco}" anda sozinho`)
+  }
 }
 
 if (falhas.length) {

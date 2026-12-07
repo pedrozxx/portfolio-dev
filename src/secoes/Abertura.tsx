@@ -64,13 +64,9 @@ export function Abertura({ idioma }: { readonly idioma: Idioma }) {
             <BotaoLink tipo="primario" href={publico(t.arquivoCurriculo)} download>
               {t.ctaCurriculo}
             </BotaoLink>
-            <BotaoLink
-              tipo="secundario"
-              href="https://pedrozxx.github.io/radar-licitacoes-pa/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {idioma === 'pt' ? 'Ver o Radar ↗' : 'See the Radar ↗'}
+            <BotaoLink tipo="secundario" href="#projetos">
+              {idioma === 'pt' ? 'Ver os projetos' : 'See the projects'}{' '}
+              <span aria-hidden="true">↓</span>
             </BotaoLink>
           </div>
         </div>

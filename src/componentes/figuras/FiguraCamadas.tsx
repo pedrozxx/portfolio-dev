@@ -15,7 +15,7 @@ export function FiguraCamadas() {
   return (
     <svg className="fig" viewBox="0 0 640 480" focusable="false">
       {/* fundo: banco de dados */}
-      <Camada profundidade={6} duracao="7.8s" atraso="-2.6s">
+      <Camada profundidade={6} voltas={3}>
         <path className="fig__painel" d="M300 316 V394 A130 26 0 0 0 560 394 V316" />
         <path className="fig__fio fig__fio--fraco" d="M300 355 A130 26 0 0 0 560 355" />
         <ellipse className="fig__painel fig__painel--alta" cx="430" cy="316" rx="130" ry="26" />
@@ -23,7 +23,7 @@ export function FiguraCamadas() {
       </Camada>
 
       {/* meio: API */}
-      <Camada profundidade={12} duracao="6.6s" atraso="-1.2s">
+      <Camada profundidade={12} voltas={4}>
         <rect className="fig__painel" x="220" y="130" width="320" height="170" rx="8" />
         <rect className="fig__forte" x="236" y="146" width="70" height="8" rx="4" />
         <rect className="fig__acento" x="484" y="144" width="40" height="12" rx="6" />
@@ -47,7 +47,7 @@ export function FiguraCamadas() {
       </Camada>
 
       {/* frente: interface */}
-      <Camada profundidade={20} duracao="5.4s">
+      <Camada profundidade={20} voltas={5}>
         <rect className="fig__painel" x="60" y="40" width="320" height="240" rx="8" />
         <path
           className="fig__painel fig__painel--alta"

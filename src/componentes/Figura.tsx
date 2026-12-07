@@ -34,13 +34,10 @@ interface CamadaProps {
   /** Deslocamento máximo, em px, quando o ponteiro está na borda da tela. */
   readonly profundidade: number
   /**
-   * Duração do laço de flutuação, em segundos, com a unidade no tipo: `"6.6"`
-   * sem o `s` compilaria, e o shorthand `animation` inteiro ficaria inválido em
-   * silêncio — a camada simplesmente não flutuaria, sem erro em lugar nenhum.
+   * Quantas vezes a camada sobe ou desce enquanto a figura atravessa a tela
+   * (§7, item 7). Um número por camada: as três andam fora de fase.
    */
-  readonly duracao: `${number}s`
-  /** Negativo entra no meio do laço: as camadas não nascem todas no mesmo ponto. */
-  readonly atraso?: `${number}s`
+  readonly voltas: number
   readonly children: ReactNode
 }
 
@@ -52,8 +49,8 @@ interface CamadaProps {
  * elemento a animação venceria a propriedade base e o paralaxe morreria — não
  * "somaria": a regra de cascata das animações é substituir, não compor.
  */
-export function Camada({ profundidade, duracao, atraso = '0s', children }: CamadaProps) {
-  const estilo = { '--flutua': duracao, '--flutua-atraso': atraso } as CSSProperties
+export function Camada({ profundidade, voltas, children }: CamadaProps) {
+  const estilo = { '--voltas': voltas } as CSSProperties
   return (
     <g className="fig__camada" data-profundidade={profundidade}>
       <g className="fig__flutua" style={estilo}>

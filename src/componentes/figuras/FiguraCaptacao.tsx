@@ -13,7 +13,7 @@ export function FiguraCaptacao() {
   return (
     <svg className="fig" viewBox="0 0 640 480" focusable="false">
       {/* fundo: o contador de rate limit */}
-      <Camada profundidade={6} duracao="7.8s" atraso="-2.2s">
+      <Camada profundidade={6} voltas={3}>
         <rect className="fig__painel" x="372" y="36" width="232" height="124" rx="8" />
         <rect className="fig__forte" x="388" y="52" width="90" height="8" rx="4" />
         <rect className="fig__barra" x="388" y="68" width="60" height="5" rx="2.5" />
@@ -36,7 +36,7 @@ export function FiguraCaptacao() {
       </Camada>
 
       {/* meio: a página */}
-      <Camada profundidade={12} duracao="6.6s" atraso="-0.9s">
+      <Camada profundidade={12} voltas={4}>
         <rect className="fig__painel" x="36" y="60" width="372" height="372" rx="8" />
         <rect className="fig__forte" x="52" y="76" width="48" height="10" rx="5" />
         <rect className="fig__barra" x="300" y="78" width="28" height="6" rx="3" />
@@ -58,7 +58,7 @@ export function FiguraCaptacao() {
       </Camada>
 
       {/* frente: o formulário */}
-      <Camada profundidade={20} duracao="5.4s">
+      <Camada profundidade={20} voltas={5}>
         <rect className="fig__painel fig__painel--alta" x="296" y="176" width="268" height="250" rx="10" />
         <rect className="fig__forte" x="316" y="196" width="120" height="9" rx="4.5" />
 

@@ -11,11 +11,7 @@
 import type { Idioma } from './conteudo/projetos'
 
 const PT = {
-  htmlLang: 'pt-BR',
   pularParaConteudo: 'Pular para o conteúdo',
-  trocarIdioma: 'View in English',
-  trocarIdiomaCurto: 'EN',
-  urlOutroIdioma: 'en/',
   temaClaro: 'claro',
   temaEscuro: 'escuro',
   // O texto na tela é curto porque o cabeçalho é apertado; o nome acessível é a
@@ -24,7 +20,6 @@ const PT = {
   trocarParaEscuro: 'Mudar para o tema escuro',
 
   cargo: 'Desenvolvedor de software',
-  nivel: 'Estágio ou júnior',
   lugar: 'Castanhal · Belém · remoto (UTC−3)',
 
   ctaCurriculo: 'Baixar currículo (PDF)',
@@ -34,21 +29,14 @@ const PT = {
   // nunca o botão.
   ctaCurriculoCurto: 'Currículo (PDF)',
   arquivoCurriculo: 'Pedro_Augusto_Curriculo.pdf',
-  ctaGithub: 'Ver o GitHub',
 
-  secaoProjetos: 'Projetos',
   secaoExperiencia: 'Experiência',
   secaoSobre: 'Sobre',
   secaoFormacao: 'Formação',
-  secaoContato: 'Contato',
-  secaoMaisProjetos: 'Também publicados',
 
   abrirDemo: 'Abrir o site',
   verCodigo: 'Ver o código',
-  lerReadme: 'Ler o README completo',
-  codigoFechado: 'Sistema interno da empresa — o código é fechado e não há link público.',
 
-  fonteDoDado: 'fonte',
   copiarEmail: 'Copiar o e-mail',
   emailCopiado: 'E-mail copiado',
   falarWhatsapp: 'Chamar no WhatsApp',
@@ -65,38 +53,26 @@ const PT = {
 type Chaves = Record<keyof typeof PT, string>
 
 const EN = {
-  htmlLang: 'en',
   pularParaConteudo: 'Skip to content',
-  trocarIdioma: 'Ver em português',
-  trocarIdiomaCurto: 'PT',
-  urlOutroIdioma: '../',
   temaClaro: 'light',
   temaEscuro: 'dark',
   trocarParaClaro: 'Switch to the light theme',
   trocarParaEscuro: 'Switch to the dark theme',
 
   cargo: 'Software developer',
-  nivel: 'Intern or junior',
   lugar: 'Castanhal · Belém · remote (UTC−3)',
 
   ctaCurriculo: 'Download résumé (PDF)',
   ctaCurriculoCurto: 'Résumé (PDF)',
   arquivoCurriculo: 'Pedro_Augusto_Resume.pdf',
-  ctaGithub: 'View GitHub',
 
-  secaoProjetos: 'Projects',
   secaoExperiencia: 'Experience',
   secaoSobre: 'About',
   secaoFormacao: 'Education',
-  secaoContato: 'Contact',
-  secaoMaisProjetos: 'Also published',
 
   abrirDemo: 'Open the site',
   verCodigo: 'View the code',
-  lerReadme: 'Read the full README',
-  codigoFechado: 'Internal company system — the code is closed and there is no public link.',
 
-  fonteDoDado: 'source',
   copiarEmail: 'Copy the e-mail',
   emailCopiado: 'E-mail copied',
   falarWhatsapp: 'Message on WhatsApp',
