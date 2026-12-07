@@ -116,31 +116,25 @@ describe('hierarquia', () => {
 /*
  * `index.html` e `en/index.html` são dois arquivos com o mesmo <head>. Uma linha
  * nova no script inline de um só já deixou o trilho do /en/ com 1.084px no lugar
- * de 3.600 — e typecheck, teste e build passaram.
+ * de 3.600 — e typecheck, teste e build passaram. E a classe `js` tem de vir do
+ * <head>, não do bundle: posta pelo bundle, a recarga no meio do trilho caía
+ * 2.516px adiante (DESIGN.md §8). Sem o `__app` do entry-client, o <head> a tira
+ * no `load` e o trilho vira lista em toda visita.
  */
 describe('os dois idiomas', () => {
+  const ler = (arq: string) => readFileSync(resolve(__dirname, '../../..', arq), 'utf8')
+  const scripts = (arq: string) => ler(arq).match(/<script>[^<]*<\/script>/g)
+
   it('os scripts inline do <head> são os mesmos', () => {
-    const scripts = (arq: string) =>
-      readFileSync(resolve(__dirname, '../../..', arq), 'utf8').match(/<script>[^<]*<\/script>/g)
     expect(scripts('index.html')).toHaveLength(1)
     expect(scripts('en/index.html')).toEqual(scripts('index.html'))
   })
-})
 
-/*
- * Laço infinito que anda sozinho é movimento automático de mais de 5s sem jeito de
- * pausar (WCAG 2.2.2, DESIGN.md §7). O único laço do site, a faixa, nasce `paused`
- * e só anda com a rolagem; as setas pulsam duas vezes e as figuras andam com a
- * rolagem. Este teste é o que impede um `infinite` novo de voltar calado.
- */
-describe('movimento', () => {
-  it('todo laço infinito nasce parado', () => {
-    const css = ['base.css', 'componentes.css']
-      .map((arq) => readFileSync(resolve(__dirname, '../../estilos', arq), 'utf8'))
-      .join('\n')
-    const lacos = css.match(/animation(-iteration-count)?:[^;]*infinite[^;]*;/g) ?? []
-    expect(lacos.length).toBeGreaterThan(0)
-    for (const laco of lacos) expect(laco).toContain('paused')
+  it('o <head> põe `js` e só a tira se o bundle não marcou `__app`', () => {
+    const [script] = scripts('index.html') ?? []
+    expect(script).toContain("classList.add('js')")
+    expect(script).toMatch(/if\(!window\.__app\)\w+\.classList\.remove\('js'\)/)
+    expect(ler('src/entry-client.tsx')).toContain('Object.assign(window, { __app: true })')
   })
 })
 

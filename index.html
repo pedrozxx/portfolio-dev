@@ -70,7 +70,7 @@
     <!-- Roda antes da primeira pintura. Sem isto a página nasce com o tema do
          sistema e troca para o escolhido só depois de o bundle carregar — o
          flash branco clássico. Precisa ser inline e síncrono. -->
-    <script>(function(){try{var t=localStorage.getItem('tema');if(t==='claro'||t==='escuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}})()</script>
+    <script>(function(){var d=document.documentElement;d.classList.add('js');addEventListener('load',function(){if(!window.__app)d.classList.remove('js')});try{var t=localStorage.getItem('tema');if(t==='claro'||t==='escuro')d.setAttribute('data-tema',t)}catch(e){}})()</script>
   </head>
   <body>
     <div id="root"></div>

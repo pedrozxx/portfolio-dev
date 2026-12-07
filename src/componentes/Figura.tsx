@@ -35,7 +35,7 @@ interface CamadaProps {
   readonly profundidade: number
   /**
    * Quantas vezes a camada sobe ou desce enquanto a figura atravessa a tela
-   * (§7, item 7). Um número por camada: as três nunca sobem juntas.
+   * (§7, item 7). Um número por camada: as três andam fora de fase.
    */
   readonly voltas: number
   readonly children: ReactNode

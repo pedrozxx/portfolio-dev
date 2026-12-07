@@ -393,11 +393,12 @@ Movem-se dez coisas. Só `transform`, `opacity` e `color` — nunca `width`, `he
    `ease-in-out`, alternado) **enquanto a figura atravessa a tela**, ligada à rolagem
    nativa por `animation-timeline: view()`, como o numeral do item 9 — e um número de
    voltas **diferente por camada** (3 · 4 · 5, prop `voltas` da `Camada`) para as três
-   nunca subirem juntas. Parada, a página não se move; sem suporte, a figura fica em
+   andarem fora de fase. Parada, a página não se move; sem suporte, a figura fica em
    repouso. Até 07/12/2026 era um laço infinito no tempo (5,4s · 6,6s · 7,8s), e saiu
    pelo mesmo motivo da faixa (item 3). O que anima é o `<g>` da camada, via
    `transform` em CSS, porque o que precisa mover é a camada e não a figura inteira. O
-   contêiner da figura **não** anima, para o `perspective` do item 8 ficar parado.
+   contêiner da figura **não** flutua (só entra, como o capítulo), para o `perspective` do
+   item 8 ficar parado.
 8. **Paralaxe do ponteiro:** só com `(hover: hover) and (pointer: fine)`. O hook
    `useParalaxe` ouve `pointermove` na **seção inteira** (não na figura: a pessoa
    está lendo o texto, e a figura responder ao lado é o que a faz parecer parte da
@@ -417,9 +418,11 @@ Movem-se dez coisas. Só `transform`, `opacity` e `color` — nunca `width`, `he
 **Nada anda sozinho por mais de 5s** (WCAG 2.2.2, nível A). O que se move sem a
 pessoa pedir é curto e para: a seta de "role para entrar" pulsa **duas vezes** (4,8s)
 e para no estado base; a seta do trilho não pulsa. Movimento contínuo só existe
-conduzido pela rolagem (itens 3, 7 e 9) ou pelo ponteiro (item 8). O `movimento reduzido`
+conduzido pela rolagem (itens 1, 2, 3, 5, 7 e 9) ou pelo ponteiro (item 8). O `movimento reduzido`
 do sistema não basta como saída: a faixa já o respeitava e mesmo assim corria sem
-pausa. Um teste cobra a regra: todo `infinite` no CSS tem de nascer `paused`.
+pausa. A auditoria do build (`scripts/auditar-html.mjs`) cobra a parte que volta calada:
+todo `infinite` no CSS publicado, Tailwind incluso, tem de nascer `paused`. Duração
+finita acima de 5s não é cobrada: fica para a revisão.
 
 **Os itens 7 e 8 param inteiros em `prefers-reduced-motion`**, e a figura fica parada
 na posição de repouso — que é o estado base de cada camada (§1.1).
@@ -455,13 +458,17 @@ conteúdo depende de animação para existir, em nenhum dos dois modos.
 A seção tem **4 telas** de altura. O miolo fica `sticky` em duas colunas: o bloco de
 texto parado à esquerda, a pista à direita sangrando até a borda da tela.
 
-**A altura vem do CSS, não da hidratação.** `.js .trilho`, com a classe `js` posta pela
-primeira linha do bundle, antes da hidratação e do `load`. Quando a altura chegava pelo
-hook, quem abria o site em `#contato`, ou recarregava no meio da página, era rolado no
-layout curto e parava 2.600px longe do destino. No script do `<head>` ela mentia: ele
-roda mesmo sem o bundle (rede caída), e o `<head>` do `/en/` é outro arquivo, que ficou
-sem a linha — trilho de 1.084px no lugar de 3.600 (medido). Sem `js`, a dica e o rodapé
-do trilho somem, como com movimento reduzido.
+**A altura vem do CSS, não da hidratação.** `.js .trilho`, com a classe `js` posta pelo
+script do `<head>`, antes da primeira pintura. Altura que chega depois joga a página
+longe: pelo hook, quem abria o site em `#contato` ou recarregava no meio parava 2.600px
+fora; com a classe posta pela primeira linha do bundle (04/12 a 07/12/2026), a âncora
+ainda acertava — o Chrome a reaplica até o `load` —, mas a recarga no meio do trilho
+caía 2.516px adiante, porque a rolagem é restaurada ~135ms depois do início, ainda no
+layout curto (medido, 12 de 12). O `<head>` também tira `js` no `load` se o bundle não
+rodou (`window.__app`, posto pelo `entry-client`): sem ele, sobrariam três telas de
+rolagem morta. São dois arquivos (`index.html` e `en/index.html`) e o `/en/` já ficou sem
+a linha uma vez: um teste exige o mesmo script nos dois. Sem `js`, a dica e o rodapé do
+trilho somem, como com movimento reduzido.
 
 **O recorte acontece na pista, não na lista.** O `transform` move a caixa inteira da
 lista, e `overflow` na própria lista clipa o conteúdo dela, não a caixa: medido, os

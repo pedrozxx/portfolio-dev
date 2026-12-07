@@ -8,13 +8,6 @@ import './estilos.css'
 // pré-render escreveu — e não há piscada de conteúdo trocando na hidratação.
 const idioma: Idioma = document.documentElement.lang.startsWith('en') ? 'en' : 'pt'
 
-// `js` quer dizer "o bundle está rodando", e é o que dá ao trilho a altura do
-// percurso (`.js .trilho`). Ficava no script do <head>, que roda mesmo quando o
-// bundle não chega — rede caída, navegador velho demais —, e aí sobravam três
-// telas de rolagem morta; e o <head> do /en/ é outro arquivo, que ficou sem ela.
-// Aqui ainda é antes do `load`: âncora e recarga caem no lugar certo (medido).
-document.documentElement.classList.add('js')
-
 const raiz = document.getElementById('root')
 
 if (raiz) {
@@ -27,3 +20,11 @@ if (raiz) {
   if (raiz.firstChild) hydrateRoot(raiz, <App idioma={idioma} />)
   else createRoot(raiz).render(<App idioma={idioma} />)
 }
+
+// O script do <head> põe `js` (é ela que dá ao trilho a altura do percurso) antes
+// da primeira pintura, e tira no `load` se o bundle não chegou até aqui — rede
+// caída, navegador sem módulo ES —, para não sobrar rolagem morta. Este é o sinal.
+// Pôr a classe daqui é tarde: o Chrome restaura a rolagem da recarga ~135ms depois
+// do início, no layout curto, e o trilho que cresce depois joga a página 2.516px
+// adiante (medido em 07/12/2026).
+Object.assign(window, { __app: true })

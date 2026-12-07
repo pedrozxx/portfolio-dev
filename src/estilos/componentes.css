@@ -729,7 +729,7 @@ a {
 /*
  * A flutuação anda com a rolagem (§7, item 7): cada camada sobe e desce ±5px
  * `--voltas` vezes enquanto a figura atravessa a tela, um número por camada para
- * as três nunca subirem juntas. Parada, ela não se move: sem suporte ou com
+ * as três andarem fora de fase. Parada, ela não se move: sem suporte ou com
  * movimento reduzido, é a figura em repouso. `animation-timeline` depois do
  * shorthand, que o zera.
  */
@@ -870,11 +870,11 @@ a {
 }
 /*
  * A altura do percurso — 4 telas; mais que isso vira pedágio — vem daqui, e não
- * do hook: `html.js` é posto pela primeira linha do bundle, antes da hidratação
- * e do `load`, e o navegador ainda acerta a rolagem até a âncora ou a posição da
- * recarga. Quando a altura chegava na hidratação, quem abria o site em
- * `#contato`, ou recarregava no meio, parava 2.600px longe do destino (medido).
- * Sem o bundle não há `js`: o trilho é a lista comum, sem dica nem rodapé.
+ * do hook: `html.js` é posto pelo script do <head>, antes da primeira pintura, e
+ * a âncora e a rolagem da recarga caem no layout certo. Altura que chega depois
+ * (na hidratação, ou com a classe posta pelo bundle) joga a página 2.500px
+ * adiante (medido duas vezes). Se o bundle não roda, o <head> tira `js` no
+ * `load`: o trilho vira a lista comum, sem dica nem rodapé.
  */
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   .js .trilho {
